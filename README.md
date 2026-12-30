@@ -41,6 +41,17 @@ A 1–4 player co-op camping game about pitching one shared physical tent and ke
 
 Steam must be running and signed in for App ID 480 testing.
 
+## Build standalone proof-of-concept builds
+
+```sh
+./build.sh
+```
+
+This produces:
+
+- `build/Pitch Please.zip` — macOS universal app bundle
+- `build/Pitch Please Windows.zip` — Windows x86_64 executable with the required Steam runtime libraries
+
 ## Development policy
 
 See [AGENTS.md](AGENTS.md).
