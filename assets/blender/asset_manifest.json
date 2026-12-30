@@ -1,0 +1,71 @@
+{
+  "backpack": {
+    "animations": [],
+    "mesh_objects": 30,
+    "triangles": 2929,
+    "vertices": 1517
+  },
+  "camper": {
+    "animations": [
+      "idle",
+      "walk",
+      "run",
+      "jump",
+      "grab",
+      "hammer",
+      "lift",
+      "stumble"
+    ],
+    "mesh_objects": 1,
+    "triangles": 7896,
+    "vertices": 4084
+  },
+  "campfire": {
+    "animations": [],
+    "mesh_objects": 34,
+    "triangles": 1060,
+    "vertices": 598
+  },
+  "lantern": {
+    "animations": [],
+    "mesh_objects": 19,
+    "triangles": 1844,
+    "vertices": 952
+  },
+  "pine_tree": {
+    "animations": [],
+    "mesh_objects": 23,
+    "triangles": 820,
+    "vertices": 450
+  },
+  "rock": {
+    "animations": [],
+    "mesh_objects": 1,
+    "triangles": 80,
+    "vertices": 42
+  },
+  "tent_canopy": {
+    "animations": [],
+    "mesh_objects": 37,
+    "triangles": 9869,
+    "vertices": 5409
+  },
+  "tent_mallet": {
+    "animations": [],
+    "mesh_objects": 13,
+    "triangles": 1312,
+    "vertices": 670
+  },
+  "tent_peg": {
+    "animations": [],
+    "mesh_objects": 5,
+    "triangles": 684,
+    "vertices": 350
+  },
+  "tent_pole": {
+    "animations": [],
+    "mesh_objects": 13,
+    "triangles": 1384,
+    "vertices": 718
+  }
+}
