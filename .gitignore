@@ -1,0 +1,22 @@
+# Godot
+.godot/
+*.translation
+export.cfg
+export_presets.cfg
+
+# Local tool cache
+.tools/
+
+# macOS
+.DS_Store
+
+# Build artifacts
+build/
+dist/
+*.zip
+*.dmg
+*.tar.xz
+
+# Logs and temporary files
+*.log
+*.tmp
