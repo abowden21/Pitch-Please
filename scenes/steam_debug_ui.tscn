@@ -1,0 +1,53 @@
+[gd_scene load_steps=3 format=3 uid="uid://pitch_steam_debug_ui"]
+
+[ext_resource type="Script" path="res://scripts/steam_debug_ui.gd" id="1_ui"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.08, 0.1, 0.14, 0.82)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+
+[node name="SteamDebugUI" type="CanvasLayer"]
+script = ExtResource("1_ui")
+
+[node name="Control" type="Control" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -240.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = 180.0
+grow_horizontal = 0
+
+[node name="Panel" type="PanelContainer" parent="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="Control/Panel"]
+alignment = 1
+
+[node name="StatusLabel" type="Label" parent="Control/Panel/VBox"]
+text = "Steam initializing..."
+horizontal_alignment = 1
+
+[node name="HostButton" type="Button" parent="Control/Panel/VBox"]
+text = "Host Lobby"
+
+[node name="InviteButton" type="Button" parent="Control/Panel/VBox"]
+disabled = true
+text = "Invite Friends"
+
+[node name="LeaveButton" type="Button" parent="Control/Panel/VBox"]
+disabled = true
+text = "Leave Lobby"
