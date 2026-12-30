@@ -24,6 +24,8 @@ const COSMETIC_COLORS := [
 
 var _camera_pitch := 0.0
 var _current_animation := "idle"
+var _action_animation := ""
+var _action_timer := 0.0
 
 
 func _enter_tree() -> void:
@@ -69,9 +71,24 @@ func _unhandled_input(event: InputEvent) -> void:
 		camera.rotation.x = _camera_pitch
 	elif event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif event.is_action_pressed("grab"):
+		_action_animation = "grab"
+		_action_timer = 0.0
+	elif event.is_action_released("grab"):
+		_action_animation = ""
+		_action_timer = 0.0
+	elif event.is_action_pressed("interact"):
+		_action_animation = "hammer"
+		_action_timer = 1.67
 
 
 func _physics_process(delta: float) -> void:
+	if _action_timer > 0.0:
+		_action_timer -= delta
+		if _action_timer <= 0.0:
+			_action_animation = ""
+			_action_timer = 0.0
+
 	if is_multiplayer_authority():
 		_process_local_movement(delta)
 	_update_animation()
@@ -99,13 +116,14 @@ func _process_local_movement(delta: float) -> void:
 
 
 func _update_animation() -> void:
-	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
 	var target_animation := "idle"
-	if not is_on_floor():
+	if _action_animation != "":
+		target_animation = _action_animation
+	elif not is_on_floor():
 		target_animation = "jump"
-	elif horizontal_speed > 6.0:
+	elif Vector2(velocity.x, velocity.z).length() > 6.0:
 		target_animation = "run"
-	elif horizontal_speed > 0.5:
+	elif Vector2(velocity.x, velocity.z).length() > 0.5:
 		target_animation = "walk"
 
 	if target_animation != _current_animation:
