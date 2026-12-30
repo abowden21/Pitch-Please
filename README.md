@@ -4,18 +4,21 @@ A 1–4 player co-op camping game about pitching one shared physical tent and ke
 
 ## Current playable slice
 
-- First-person player controller
+- First-person player controller with animated first-person arms and mallet
 - Soft-body tent cloth
 - Physical tent pole and pegs
+- Five-step tent setup progression
 - Corner-to-peg attachment
 - Grab and drag interactions
+- Storm start gated on completed setup
 - Steam lobby hosting and invitations using App ID 480
 - Host-authoritative tent physics
 - Storm phase director
 - Weather HUD
-- Results screen and replay flow
+- Results screen and three-level progression
 - Original stylized camper rig with locomotion animations and cosmetic color variants
 - Original tent hardware, campsite props, trees, rocks, campfire, backpack, lantern, and mallet
+- In-game “How to play” overlay
 
 ## Art notes
 
@@ -30,6 +33,15 @@ A 1–4 player co-op camping game about pitching one shared physical tent and ke
 - **Left mouse:** grab / release
 - **Mouse wheel:** adjust grab distance
 - **Shift:** sprint
+- **E / Interact:** hammer action
+
+## Setup steps
+
+1. Lift the tent fabric.
+2. Raise the center pole.
+3. Hook the front corners.
+4. Hook the back corners.
+5. Survive the storm.
 
 ## Run from source
 
