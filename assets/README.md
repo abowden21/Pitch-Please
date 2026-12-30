@@ -9,6 +9,7 @@ Counts are evaluated Blender triangles / source vertices before glTF splits vert
 | Asset | Triangles | Vertices | Description |
 | --- | ---: | ---: | --- |
 | `camper.glb` | 7,896 | 4,084 | Expressive 2.03 m camper with beanie, scarf, jacket, mittens, trousers, and trail boots. One skinned mesh and a 20-joint deform rig. |
+| `first_person_arms.glb` | 4,844 | 2,546 | Shoulder-origin teal sleeves, an open left mitten, a right mitten gripping the matching camp mallet, an eight-joint rig, and three camera-safe action clips. |
 | `tent_pole.glb` | 1,384 | 718 | 1.85 m gently relaxed composite pole with eight ferrules, color-coded sleeves, and end caps. |
 | `tent_peg.glb` | 684 | 350 | 28 cm forged stake with tapered point, open top hook, orange grip, and stamped eye detail. |
 | `tent_mallet.glb` | 1,312 | 670 | Wood-handled camp mallet with rubber head, striking faces, grip ribs, and wrist lanyard. |
@@ -36,12 +37,18 @@ All clips are separate named animations in `camper.glb`, sampled at 24 fps, with
 
 The source camper includes four jacket color material slots: deep teal (exported default), rust, mustard, and plum. The GLB mesh also carries a `color_variants` extras field listing those choices. Additional variant materials remain in `camper.blend` for editing or creating Godot material overrides.
 
+## First-person arms
+
+`first_person_arms.glb` contains `idle` (4.00 s looping), `grab` (1.33 s), and `hammer` (1.67 s) clips sampled at 24 fps. All clips start and end on the same rest pose and have no root motion. The asset origin is the upper-chest/shoulder center, so the scene root can be attached directly to a `Camera3D`; adjust its local offset for the game's field of view and near plane.
+
+The right mitten includes a matching held mallet in the separate `held_tent_mallet_mesh` skinned mesh. Hide that mesh when the gameplay controller supplies its own tool visual; leave it visible for an immediately usable mallet pose. The mallet follows the `mallet` bone and remains aligned with the grip during all clips.
+
 ## Scale, orientation, and use
 
 - Authored in meters; glTF exporter unit scale is 1.0.
 - Blender sources are Z-up with character/front details facing **+Y**.
 - GLBs are Y-up and face **-Z**, matching Godot's conventional forward direction.
-- Grounded assets have their origin at the base or ground center. The tent pole is centered along its length.
+- Grounded assets have their origin at the base or ground center. The tent pole is centered along its length. `first_person_arms.glb` instead uses an upper-chest/shoulder-center origin.
 - `tent_canopy.glb` is a visual overlay/replacement mesh, not a physics cloth or collision setup.
 - `campfire.glb` intentionally contains no animated flame, particles, or light source.
 - `lantern.glb` uses a restrained emissive material; add a Godot `OmniLight3D` when illumination is needed.

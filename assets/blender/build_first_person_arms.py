@@ -552,35 +552,43 @@ def make_animations(rig):
     action = begin("grab")
     for frame, reach in ((1, 0), (9, 0.35), (17, 1), (25, 1), (33, 0)):
         key("chest", frame, (-0.025 * reach, 0, 0.012 * reach), (0, -0.009 * reach, 0))
-        key("upper_arm.L", frame, (-0.24 * reach, 0.04 * reach, 0.11 * reach))
-        key("forearm.L", frame, (-0.34 * reach, 0, -0.04 * reach))
-        key("hand.L", frame, (0.20 * reach, -0.08 * reach, -0.06 * reach))
+        key("upper_arm.L", frame, (0.16 * reach, 0.025 * reach, 0.07 * reach))
+        key("forearm.L", frame, (0.20 * reach, 0, -0.025 * reach), (0, 0.050 * reach, 0))
+        key("hand.L", frame, (-0.10 * reach, -0.05 * reach, -0.04 * reach))
         key("upper_arm.R", frame, (0.055 * reach, 0, -0.025 * reach))
         key("forearm.R", frame, (0.06 * reach, 0, 0))
         key("hand.R", frame, (0.03 * reach, 0, 0))
     finish("grab", action)
 
     action = begin("hammer")
-    # Anticipate, lift, strike, brief follow-through, and recover to the exact rest pose.
-    for frame, swing in ((1, 0), (9, -0.22), (17, -0.72), (23, 0.82), (29, 0.88), (41, 0)):
-        key("chest", frame, (0.10 * max(0, swing), 0, -0.045 * swing))
-        key("upper_arm.R", frame, (-1.25 * swing, 0.08 * swing, -0.13 * swing))
-        key("forearm.R", frame, (-0.58 * abs(swing), 0.04 * swing, 0.04 * swing))
-        key("hand.R", frame, (0.34 * swing, 0, -0.04 * swing))
-        key("upper_arm.L", frame, (0.10 * abs(swing), 0, 0.04 * abs(swing)))
-        key("forearm.L", frame, (0.08 * abs(swing), 0, 0))
+    # Camera-safe anticipation, lift, strike, follow-through, and exact rest recovery.
+    hammer_keys = (
+        (1, 0.00, 0.00, 0.00, 0.00),
+        (9, -0.10, -0.06, -0.04, -0.01),
+        (17, 0.36, -0.14, -0.10, -0.025),
+        (23, -0.16, 0.13, 0.16, 0.025),
+        (29, -0.19, 0.15, 0.17, 0.030),
+        (41, 0.00, 0.00, 0.00, 0.00),
+    )
+    for frame, upper_angle, fore_angle, hand_angle, chest_angle in hammer_keys:
+        key("chest", frame, (chest_angle, 0, -chest_angle * 0.5))
+        key("upper_arm.R", frame, (upper_angle, upper_angle * 0.04, -upper_angle * 0.08))
+        key("forearm.R", frame, (fore_angle, 0, fore_angle * 0.04))
+        key("hand.R", frame, (hand_angle, 0, -hand_angle * 0.05))
+        key("upper_arm.L", frame, (0.04 * abs(upper_angle), 0, 0.02 * abs(upper_angle)))
+        key("forearm.L", frame, (0.03 * abs(upper_angle), 0, 0), (0, 0, 0))
     finish("hammer", action)
     return list(durations)
 
 
 def studio():
     scene = bpy.context.scene
-    target = Vector((0, 0.25, -0.075))
-    bpy.ops.object.camera_add(location=(1.05, -1.35, 0.75))
+    target = Vector((0, 0.92, -0.06))
+    bpy.ops.object.camera_add(location=(0, -0.08, 0.04))
     camera = bpy.context.object
-    camera.name = "preview_camera"
+    camera.name = "preview_camera_first_person"
     camera.rotation_euler = (target - camera.location).to_track_quat("-Z", "Y").to_euler()
-    camera.data.lens = 48
+    camera.data.lens = 25
     scene.camera = camera
 
     def area(name, location, energy, size, tint):
