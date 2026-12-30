@@ -17,8 +17,15 @@ const SPAWN_POSITIONS := [
 
 func _ready() -> void:
 	_setup_players()
+	if not multiplayer.is_server():
+		multiplayer.server_disconnected.connect(_on_server_disconnected)
+		multiplayer.connection_failed.connect(_on_server_disconnected)
 	var cloth: SoftBody3D = tent.get_node("TentCloth")
 	cloth.parent_collision_ignore = NodePath()
+
+
+func _on_server_disconnected() -> void:
+	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
 
 
 func _setup_players() -> void:
