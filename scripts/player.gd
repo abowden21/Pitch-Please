@@ -6,15 +6,24 @@ const JUMP_VELOCITY := 4.5
 const MOUSE_SENSITIVITY := 0.002
 const GRAVITY := 9.8
 
+const COSMETIC_COLORS := [
+	Color(0.12, 0.45, 0.46),
+	Color(0.75, 0.31, 0.18),
+	Color(0.85, 0.64, 0.18),
+	Color(0.43, 0.22, 0.48),
+]
+
 @export var camera_path: NodePath = "Camera3D"
 
 @onready var camera: Camera3D = get_node(camera_path)
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
-@onready var body_mesh: MeshInstance3D = $BodyMesh
+@onready var camper_model: Node3D = $CamperModel
+@onready var animation_player: AnimationPlayer = camper_model.get_node("AnimationPlayer")
 @onready var grab_controller: Node3D = $Camera3D/GrabController
 @onready var hud: CanvasLayer = $HUD
 
 var _camera_pitch := 0.0
+var _current_animation := "idle"
 
 
 func _enter_tree() -> void:
@@ -23,16 +32,32 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	_apply_cosmetic_color()
 	if is_multiplayer_authority():
-		body_mesh.visible = false
+		camper_model.visible = false
 		camera.current = true
 		hud.visible = true
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	else:
-		body_mesh.visible = true
+		camper_model.visible = true
 		camera.current = false
 		hud.visible = false
 		grab_controller.process_mode = Node.PROCESS_MODE_DISABLED
+
+
+func _apply_cosmetic_color() -> void:
+	var mesh := camper_model.find_children("*", "MeshInstance3D", true, false)
+	if mesh.is_empty():
+		return
+
+	var cosmetic_index := 0
+	if name.is_valid_int():
+		cosmetic_index = int(name) % COSMETIC_COLORS.size()
+
+	var material := StandardMaterial3D.new()
+	material.albedo_color = COSMETIC_COLORS[cosmetic_index]
+	material.roughness = 0.75
+	mesh[0].set_surface_override_material(0, material)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -47,8 +72,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not is_multiplayer_authority():
-		return
+	if is_multiplayer_authority():
+		_process_local_movement(delta)
+	_update_animation()
+
+
+func _process_local_movement(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
 
@@ -67,3 +96,18 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, 0, speed)
 
 	move_and_slide()
+
+
+func _update_animation() -> void:
+	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+	var target_animation := "idle"
+	if not is_on_floor():
+		target_animation = "jump"
+	elif horizontal_speed > 6.0:
+		target_animation = "run"
+	elif horizontal_speed > 0.5:
+		target_animation = "walk"
+
+	if target_animation != _current_animation:
+		_current_animation = target_animation
+		animation_player.play(_current_animation)

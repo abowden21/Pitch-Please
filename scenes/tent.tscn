@@ -1,8 +1,11 @@
-[gd_scene load_steps=19 format=3 uid="uid://pitch_tent_scene"]
+[gd_scene load_steps=22 format=3 uid="uid://pitch_tent_scene"]
 
 [ext_resource type="Script" path="res://scripts/tent.gd" id="1_tent"]
 [ext_resource type="Script" path="res://scripts/tent_network.gd" id="2_network"]
 [ext_resource type="Script" path="res://scripts/wind_audio.gd" id="3_wind_audio"]
+[ext_resource type="PackedScene" path="res://assets/models/tent_pole.glb" id="4_tent_pole"]
+[ext_resource type="PackedScene" path="res://assets/models/tent_peg.glb" id="5_tent_peg"]
+[ext_resource type="PackedScene" path="res://assets/models/tent_canopy.glb" id="6_tent_canopy"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_cloth"]
 size = Vector2(4, 4)
@@ -81,6 +84,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
 mesh = SubResource("PlaneMesh_cloth")
 surface_material_override/0 = SubResource("StandardMaterial3D_cloth")
 
+[node name="CanopyVisual" parent="." instance=ExtResource("6_tent_canopy")]
+visible = false
+
 [node name="TentPole" type="RigidBody3D" parent="." groups=["grabbable"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 mass = 1.0
@@ -88,9 +94,7 @@ mass = 1.0
 [node name="CollisionShape3D" type="CollisionShape3D" parent="TentPole"]
 shape = SubResource("CylinderShape3D_pole")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="TentPole"]
-mesh = SubResource("CylinderMesh_pole")
-surface_material_override/0 = SubResource("StandardMaterial3D_pole")
+[node name="PoleModel" parent="TentPole" instance=ExtResource("4_tent_pole")]
 
 [node name="PoleTop" type="Marker3D" parent="TentPole"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
@@ -102,9 +106,8 @@ mass = 0.2
 [node name="CollisionShape3D" type="CollisionShape3D" parent="PegFL"]
 shape = SubResource("CylinderShape3D_peg")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="PegFL"]
-mesh = SubResource("CylinderMesh_peg")
-surface_material_override/0 = SubResource("StandardMaterial3D_peg")
+[node name="PegModel" parent="PegFL" instance=ExtResource("5_tent_peg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.125, 0)
 
 [node name="Anchor" type="Marker3D" parent="PegFL"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.125, 0)
@@ -116,9 +119,8 @@ mass = 0.2
 [node name="CollisionShape3D" type="CollisionShape3D" parent="PegFR"]
 shape = SubResource("CylinderShape3D_peg")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="PegFR"]
-mesh = SubResource("CylinderMesh_peg")
-surface_material_override/0 = SubResource("StandardMaterial3D_peg")
+[node name="PegModel" parent="PegFR" instance=ExtResource("5_tent_peg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.125, 0)
 
 [node name="Anchor" type="Marker3D" parent="PegFR"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.125, 0)
@@ -130,9 +132,8 @@ mass = 0.2
 [node name="CollisionShape3D" type="CollisionShape3D" parent="PegBL"]
 shape = SubResource("CylinderShape3D_peg")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="PegBL"]
-mesh = SubResource("CylinderMesh_peg")
-surface_material_override/0 = SubResource("StandardMaterial3D_peg")
+[node name="PegModel" parent="PegBL" instance=ExtResource("5_tent_peg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.125, 0)
 
 [node name="Anchor" type="Marker3D" parent="PegBL"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.125, 0)
@@ -144,9 +145,8 @@ mass = 0.2
 [node name="CollisionShape3D" type="CollisionShape3D" parent="PegBR"]
 shape = SubResource("CylinderShape3D_peg")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="PegBR"]
-mesh = SubResource("CylinderMesh_peg")
-surface_material_override/0 = SubResource("StandardMaterial3D_peg")
+[node name="PegModel" parent="PegBR" instance=ExtResource("5_tent_peg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.125, 0)
 
 [node name="Anchor" type="Marker3D" parent="PegBR"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.125, 0)
