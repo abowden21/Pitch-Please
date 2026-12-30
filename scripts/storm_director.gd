@@ -47,16 +47,20 @@ const LEVEL_WIND_SCALES := [
 @onready var wind_area: Area3D = tent.get_node("WindArea")
 @onready var wind_source: Marker3D = tent.get_node("WindArea/WindSource")
 
+const SETUP_HARD_CAP := 240.0
+
 var current_phase: Phase = Phase.SETUP
 var time_in_phase := 0.0
 var _wind_time := 0.0
 var _wind_direction := 0.0
 var _target_wind_strength := 1.0
 var _current_wind_strength := 1.0
+var _setup_manager: Node3D
 
 
 func _ready() -> void:
 	add_to_group("storm_director")
+	_setup_manager = get_tree().get_first_node_in_group("setup_manager")
 	wind_area.wind_source_path = wind_source.get_path()
 	wind_area.wind_attenuation_factor = 0.05
 	_enter_phase(Phase.SETUP)
@@ -87,6 +91,11 @@ func _enter_phase(phase: Phase) -> void:
 
 
 func _check_phase_transition() -> void:
+	if current_phase == Phase.SETUP:
+		var setup_complete: bool = _setup_manager != null and _setup_manager.is_setup_complete()
+		if not setup_complete and time_in_phase < SETUP_HARD_CAP:
+			return
+
 	if time_in_phase < PHASE_DURATIONS[current_phase]:
 		return
 
