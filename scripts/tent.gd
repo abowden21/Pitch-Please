@@ -23,6 +23,7 @@ extends Node3D
 @onready var wind_source: Marker3D = get_node(wind_source_path)
 
 var _cloth_point_assignments := {}
+var _initial_cloth_points := PackedVector3Array()
 
 
 func _ready() -> void:
@@ -41,6 +42,10 @@ func _setup_cloth() -> void:
 	cloth.add_collision_exception_with(pole)
 	for peg in pegs:
 		cloth.add_collision_exception_with(peg)
+
+	_initial_cloth_points.clear()
+	for index in range(cloth.point_count):
+		_initial_cloth_points.append(cloth.get_point_transform(index))
 
 	_pin_marker_to_cloth("TentPole/PoleTop")
 	_pin_marker_to_cloth("PegFL/Anchor")
@@ -80,6 +85,36 @@ func _find_closest_cloth_point(local_position: Vector3) -> int:
 func is_tent_raised() -> bool:
 	var pole_top := get_node("TentPole/PoleTop") as Node3D
 	return pole_top.global_position.y > 1.2
+
+
+func get_tent_score() -> Dictionary:
+	var raised := is_tent_raised()
+	var anchored_peg_count := 0
+	for point_index in _cloth_point_assignments:
+		if not cloth.is_point_pinned(point_index):
+			continue
+		var marker_path: NodePath = _cloth_point_assignments[point_index]
+		var marker := get_node_or_null(marker_path) as Node3D
+		if marker and marker.name == "Anchor":
+			anchored_peg_count += 1
+
+	var total_distance := 0.0
+	for index in range(cloth.point_count):
+		if index < _initial_cloth_points.size():
+			total_distance += cloth.get_point_transform(index).distance_to(_initial_cloth_points[index])
+	var average_distance := total_distance / float(cloth.point_count)
+	var fabric_integrity := clampf(1.0 - average_distance / 1.5, 0.0, 1.0)
+
+	var score := 30.0 if raised else 0.0
+	score += anchored_peg_count * 10.0
+	score += fabric_integrity * 30.0
+
+	return {
+		"raised": raised,
+		"anchored_peg_count": anchored_peg_count,
+		"fabric_integrity": fabric_integrity,
+		"score": score,
+	}
 
 
 func reattach_nearest_peg(point_index: int) -> bool:

@@ -1,0 +1,74 @@
+[gd_scene load_steps=3 format=3 uid="uid://pitch_results_ui_scene"]
+
+[ext_resource type="Script" path="res://scripts/results_ui.gd" id="1_results"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_results"]
+bg_color = Color(0.08, 0.1, 0.14, 0.92)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+content_margin_left = 24.0
+content_margin_top = 20.0
+content_margin_right = 24.0
+content_margin_bottom = 20.0
+
+[node name="ResultsUI" type="CanvasLayer"]
+script = ExtResource("1_results")
+
+[node name="Control" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="Control" parent="Control"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -180.0
+offset_top = -150.0
+offset_right = 180.0
+offset_bottom = 150.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="Control/Panel"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_results")
+
+[node name="VBox" type="VBoxContainer" parent="Control/Panel/PanelContainer"]
+alignment = 1
+
+[node name="Title" type="Label" parent="Control/Panel/PanelContainer/VBox"]
+text = "Storm Results"
+horizontal_alignment = 1
+
+[node name="ScoreLabel" type="Label" parent="Control/Panel/PanelContainer/VBox"]
+text = "Score: 0"
+horizontal_alignment = 1
+
+[node name="RaisedLabel" type="Label" parent="Control/Panel/PanelContainer/VBox"]
+text = "Tent raised: No"
+horizontal_alignment = 1
+
+[node name="PegsLabel" type="Label" parent="Control/Panel/PanelContainer/VBox"]
+text = "Anchored pegs: 0 / 4"
+horizontal_alignment = 1
+
+[node name="FabricLabel" type="Label" parent="Control/Panel/PanelContainer/VBox"]
+text = "Fabric integrity: 0%"
+horizontal_alignment = 1
+
+[node name="PlayAgainButton" type="Button" parent="Control/Panel/PanelContainer/VBox"]
+text = "Play Again"
+
+[node name="LobbyButton" type="Button" parent="Control/Panel/PanelContainer/VBox"]
+text = "Return to Lobby"
