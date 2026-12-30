@@ -19,6 +19,8 @@ const GrabController := preload("res://scripts/grab_controller.gd")
 
 var _sync_accumulator := 0.0
 var _client_markers: Array[Marker3D] = []
+var _client_cloth_targets := PackedVector3Array()
+var _client_body_targets: Array = []
 var _remote_grabs := {}
 
 
@@ -38,8 +40,15 @@ func _physics_process(delta: float) -> void:
 			_sync_accumulator = 0.0
 			_send_snapshot()
 	else:
+		var blend := 1.0 - exp(-18.0 * delta)
 		for index in range(_client_markers.size()):
+			if index < _client_cloth_targets.size():
+				_client_markers[index].global_position = _client_markers[index].global_position.lerp(_client_cloth_targets[index], blend)
 			PhysicsServer3D.soft_body_move_point(cloth.get_physics_rid(), index, _client_markers[index].global_position)
+		if _client_body_targets.size() == 5:
+			pole.global_transform = pole.global_transform.interpolate_with(_client_body_targets[0], blend)
+			for index in range(pegs.size()):
+				pegs[index].global_transform = pegs[index].global_transform.interpolate_with(_client_body_targets[index + 1], blend)
 
 
 func _setup_client_proxy() -> void:
@@ -106,13 +115,10 @@ func _apply_tent_snapshot(
 	if multiplayer.is_server():
 		return
 
-	for index in range(_client_markers.size()):
-		if index < cloth_points.size():
-			_client_markers[index].global_position = cloth.to_global(cloth_points[index])
-
-	pole.global_transform = body_transforms[0]
-	for index in range(pegs.size()):
-		pegs[index].global_transform = body_transforms[index + 1]
+	_client_cloth_targets.clear()
+	for point in cloth_points:
+		_client_cloth_targets.append(cloth.to_global(point))
+	_client_body_targets = body_transforms
 
 	wind_area.wind_force_magnitude = wind_strength
 	wind_source.rotation.y = wind_direction
