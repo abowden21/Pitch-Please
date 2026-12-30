@@ -10,6 +10,9 @@ var _player: Node3D
 func _ready() -> void:
 	_player = get_parent().get_parent()
 	if animation_player:
+		var idle_animation := animation_player.get_animation("idle")
+		if idle_animation:
+			idle_animation.loop_mode = Animation.LOOP_LINEAR
 		animation_player.play("idle")
 
 
