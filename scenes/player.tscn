@@ -68,6 +68,22 @@ mouse_filter = 2
 mouse_filter = 2
 texture = ExtResource("6_aim")
 
+[node name="InteractionHint" type="Label" parent="HUD"]
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_right = 240.0
+offset_top = 35.0
+offset_bottom = 72.0
+mouse_filter = 2
+theme = ExtResource("7_theme")
+theme_override_colors/font_outline_color = Color(0.035, 0.13, 0.15, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 23
+horizontal_alignment = 1
+
 [node name="ControlsHint" type="Label" parent="HUD"]
 anchor_left = 1.0
 anchor_right = 1.0

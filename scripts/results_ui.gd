@@ -10,6 +10,7 @@ const GAME_SCENE_PATH := "res://scenes/tent_lab.tscn"
 @onready var fabric_label: Label = $Control/Panel/PanelContainer/VBox/FabricLabel
 @onready var play_again_button: Button = $Control/Panel/PanelContainer/VBox/PlayAgainButton
 @onready var lobby_button: Button = $Control/Panel/PanelContainer/VBox/LobbyButton
+@onready var replay_button: Button = $Control/Panel/PanelContainer/VBox/ReplayButton
 
 var _storm_director: Node3D
 var _tent: Node3D
@@ -19,6 +20,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
 	play_again_button.pressed.connect(_on_play_again_pressed)
+	replay_button.pressed.connect(_on_replay_pressed)
 	lobby_button.pressed.connect(_on_lobby_pressed)
 
 	await get_tree().process_frame
@@ -31,15 +33,24 @@ func _ready() -> void:
 
 	var is_host := multiplayer.is_server()
 	play_again_button.disabled = not is_host
+	replay_button.disabled = not is_host
 	lobby_button.disabled = not is_host
 
 
 func _on_storm_finished() -> void:
-	if _tent == null:
+	if _tent == null or not multiplayer.is_server():
 		return
+	var score: Dictionary = _tent.get_tent_score()
+	if multiplayer.get_peers().size() > 0:
+		_show_results.rpc(score)
+	else:
+		_show_results(score)
+
+
+@rpc("authority", "call_local", "reliable")
+func _show_results(score: Dictionary) -> void:
 
 	level_label.text = "Level %d · %s" % [GameState.current_level + 1, GameState.get_level_name()]
-	var score: Dictionary = _tent.get_tent_score()
 	score_label.text = "%d / 100" % int(score["score"])
 	raised_label.text = "Tent raised: %s" % ("Yes" if score["raised"] else "No")
 	pegs_label.text = "Anchored pegs: %d / 4" % score["anchored_peg_count"]
@@ -59,6 +70,11 @@ func _on_play_again_pressed() -> void:
 		return
 	GameState.advance_level()
 	restart_game.rpc(GameState.current_level)
+
+
+func _on_replay_pressed() -> void:
+	if multiplayer.is_server():
+		restart_game.rpc(GameState.current_level)
 
 
 func _on_lobby_pressed() -> void:

@@ -1,6 +1,17 @@
 shader_type spatial;
 render_mode cull_disabled;
 
+uniform float wind_strength = 1.0;
+
+void vertex() {
+	// Small ripples supplement the simulated motion between pinned points.
+	float center = smoothstep(0.02, 0.16, distance(UV, vec2(0.5)));
+	vec2 edge = min(UV, 1.0 - UV);
+	float corners = smoothstep(0.0, 0.13, length(edge));
+	float wave = sin(UV.x * 26.0 + UV.y * 15.0 - TIME * 7.0);
+	VERTEX += NORMAL * wave * min(wind_strength * 0.012, 0.09) * center * corners;
+}
+
 // UV space keeps the binding, reinforcement and stitch lines on the moving cloth.
 void fragment() {
 	vec2 edge = min(UV, 1.0 - UV);

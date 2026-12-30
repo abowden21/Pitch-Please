@@ -37,6 +37,9 @@ func _physics_process(delta: float) -> void:
 		if _sync_accumulator >= SYNC_INTERVAL:
 			_sync_accumulator = 0.0
 			_send_snapshot()
+	else:
+		for index in range(_client_markers.size()):
+			PhysicsServer3D.soft_body_move_point(cloth.get_physics_rid(), index, _client_markers[index].global_position)
 
 
 func _setup_client_proxy() -> void:
@@ -46,16 +49,16 @@ func _setup_client_proxy() -> void:
 
 	for index in range(cloth.point_count):
 		var marker := Marker3D.new()
-		marker.position = cloth.get_point_transform(index)
 		add_child(marker, true)
+		marker.global_position = cloth.to_global(cloth.get_point_transform(index))
 		_client_markers.append(marker)
-		cloth.set_point_pinned(index, true, marker.get_path())
+		cloth.set_point_pinned(index, true)
 
 
 func _send_snapshot() -> void:
 	var cloth_points := PackedVector3Array()
 	for index in range(cloth.point_count):
-		cloth_points.append(cloth.get_point_transform(index))
+		cloth_points.append(cloth.to_local(PhysicsServer3D.soft_body_get_point_global_position(cloth.get_physics_rid(), index)))
 
 	var body_transforms: Array = [
 		pole.global_transform,
@@ -65,7 +68,7 @@ func _send_snapshot() -> void:
 		pegs[3].global_transform,
 	]
 
-	_apply_tent_snapshot.rpc(cloth_points, body_transforms, wind_area.wind_force_magnitude, wind_source.rotation.y)
+	_apply_tent_snapshot.rpc(cloth_points, body_transforms, wind_area.wind_force_magnitude, wind_source.rotation.y, tent._pole_planted, tent._peg_driven)
 
 
 func _update_remote_grabs() -> void:
@@ -79,6 +82,7 @@ func _update_remote_grabs() -> void:
 			continue
 		var camera := player.get_node("Camera3D") as Camera3D
 		anchor.global_position = camera.global_position - camera.global_basis.z * float(state["distance"])
+		anchor.global_position = Vector3(anchor.global_position.x, maxf(anchor.global_position.y, 0.08), anchor.global_position.z)
 		if state["type"] == "rigid_body":
 			GrabController.pull_rigid_body(state["rigid_body"], state["offset"], anchor.global_position)
 
@@ -95,14 +99,16 @@ func _apply_tent_snapshot(
 	cloth_points: PackedVector3Array,
 	body_transforms: Array,
 	wind_strength: float,
-	wind_direction: float
+	wind_direction: float,
+	planted: bool,
+	driven: Array
 ) -> void:
 	if multiplayer.is_server():
 		return
 
 	for index in range(_client_markers.size()):
 		if index < cloth_points.size():
-			_client_markers[index].position = cloth_points[index]
+			_client_markers[index].global_position = cloth.to_global(cloth_points[index])
 
 	pole.global_transform = body_transforms[0]
 	for index in range(pegs.size()):
@@ -110,6 +116,8 @@ func _apply_tent_snapshot(
 
 	wind_area.wind_force_magnitude = wind_strength
 	wind_source.rotation.y = wind_direction
+	wind_source.position = Vector3(sin(wind_direction) * 5.0, 0.0, cos(wind_direction) * 5.0)
+	tent.apply_pitch_state(planted, driven)
 
 
 @rpc("any_peer", "reliable")
@@ -134,7 +142,7 @@ func request_grab_soft_body(soft_body_path: NodePath, point_index: int, distance
 	anchor.global_position = camera.global_position - camera.global_basis.z * clampf(distance, 0.8, 5.0)
 
 	tent.mark_cloth_point_held(point_index)
-	soft_body.set_point_pinned(point_index, true, anchor.get_path())
+	tent.pin_cloth_to(point_index, anchor)
 	_remote_grabs[peer_id] = {
 		"type": "soft_body",
 		"soft_body": soft_body,
@@ -165,8 +173,12 @@ func request_grab_rigid_body(rigid_body_path: NodePath, offset: Vector3, distanc
 	var camera := player.get_node("Camera3D") as Camera3D
 	anchor.global_position = camera.global_position - camera.global_basis.z * clampf(distance, 0.8, 5.0)
 
+	if rigid_body == pole:
+		tent.set_pole_held()
+	else:
+		tent.set_peg_held(rigid_body)
+		rigid_body.freeze = false
 	rigid_body.sleeping = false
-	rigid_body.freeze = false
 
 	_remote_grabs[peer_id] = {
 		"type": "rigid_body",
@@ -182,6 +194,16 @@ func update_grab_distance(distance: float) -> void:
 	var peer_id := multiplayer.get_remote_sender_id()
 	if multiplayer.is_server() and _remote_grabs.has(peer_id):
 		_remote_grabs[peer_id]["distance"] = clampf(distance, 0.8, 5.0)
+
+
+@rpc("any_peer", "reliable")
+func request_drive_peg(peg_path: NodePath) -> void:
+	if not multiplayer.is_server():
+		return
+	var player := _get_remote_player(multiplayer.get_remote_sender_id())
+	var peg := get_node_or_null(peg_path) as RigidBody3D
+	if player and pegs.has(peg) and player.global_position.distance_to(peg.global_position) <= 4.5:
+		tent.drive_peg(peg)
 
 
 @rpc("any_peer", "reliable")

@@ -47,7 +47,7 @@ const LEVEL_WIND_SCALES := [
 @onready var wind_area: Area3D = tent.get_node("WindArea")
 @onready var wind_source: Marker3D = tent.get_node("WindArea/WindSource")
 
-const SETUP_HARD_CAP := 240.0
+const READY_GRACE_SECONDS := 5.0
 
 var current_phase: Phase = Phase.SETUP
 var time_in_phase := 0.0
@@ -56,17 +56,21 @@ var _wind_direction := 0.0
 var _target_wind_strength := 1.0
 var _current_wind_strength := 1.0
 var _setup_manager: Node3D
+var _ready_time := 0.0
 
 
 func _ready() -> void:
 	add_to_group("storm_director")
-	_setup_manager = get_tree().get_first_node_in_group("setup_manager")
+	_setup_manager = get_node("../SetupManager")
 	wind_area.wind_source_path = wind_source.get_path()
 	wind_area.wind_attenuation_factor = 0.05
 	_enter_phase(Phase.SETUP)
 
 
 func _physics_process(delta: float) -> void:
+	if not multiplayer.is_server():
+		time_in_phase += delta
+		return
 	time_in_phase += delta
 	_wind_time += delta
 	_wind_direction += delta * 0.035
@@ -88,20 +92,36 @@ func _enter_phase(phase: Phase) -> void:
 	time_in_phase = 0.0
 	_target_wind_strength = WIND_RANGES[phase].x
 	phase_changed.emit(get_phase_name())
+	if multiplayer.is_server() and multiplayer.get_peers().size() > 0:
+		_sync_phase.rpc(phase)
+
+
+@rpc("authority", "reliable")
+func _sync_phase(phase: int) -> void:
+	current_phase = phase as Phase
+	time_in_phase = 0.0
+	phase_changed.emit(get_phase_name())
+	if current_phase == Phase.RESULTS:
+		storm_finished.emit()
 
 
 func _check_phase_transition() -> void:
 	if current_phase == Phase.SETUP:
-		var setup_complete: bool = _setup_manager != null and _setup_manager.is_setup_complete()
-		if not setup_complete and time_in_phase < SETUP_HARD_CAP:
+		if _setup_manager.is_ready_for_storm():
+			_ready_time += get_physics_process_delta_time()
+		else:
+			_ready_time = 0.0
+		if _ready_time < READY_GRACE_SECONDS:
 			return
+		_enter_phase(Phase.GUST_FRONT)
+		return
+	if current_phase == Phase.RESULTS:
+		return
 
 	if time_in_phase < PHASE_DURATIONS[current_phase]:
 		return
 
 	match current_phase:
-		Phase.SETUP:
-			_enter_phase(Phase.GUST_FRONT)
 		Phase.GUST_FRONT:
 			_enter_phase(Phase.LULL)
 		Phase.LULL:
@@ -109,8 +129,6 @@ func _check_phase_transition() -> void:
 		Phase.STORM:
 			_enter_phase(Phase.RESULTS)
 			storm_finished.emit()
-		Phase.RESULTS:
-			_enter_phase(Phase.SETUP)
 
 
 func _update_wind(delta: float) -> void:
@@ -127,4 +145,5 @@ func _update_wind(delta: float) -> void:
 	)
 
 	wind_area.wind_force_magnitude = _current_wind_strength
+	wind_source.position = Vector3(sin(_wind_direction) * 5.0, 0.0, cos(_wind_direction) * 5.0)
 	wind_source.rotation.y = _wind_direction

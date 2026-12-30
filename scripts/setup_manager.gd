@@ -6,8 +6,8 @@ signal setup_completed
 const STEP_NAMES := [
 	"Lift the tent fabric",
 	"Raise the center pole",
-	"Hook the front corners",
-	"Hook the back corners",
+	"Hook two corners",
+	"Hook the remaining corners",
 	"Survive the storm",
 ]
 
@@ -16,7 +16,7 @@ const STEP_INSTRUCTIONS := [
 	"Hold the pole upright in the middle, then release near the ground to plant it.",
 	"Pull two cloth corners onto their pegs.",
 	"Pull the remaining two corners onto their pegs.",
-	"Hold the tent together until the storm passes.",
+	"Aim at each yellow peg and press E to drive it. Keep the tent standing through the storm.",
 ]
 
 @export var tent_path: NodePath = "../Tent"
@@ -36,6 +36,8 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if not multiplayer.is_server():
+		return
 	if current_step >= STEP_NAMES.size():
 		return
 
@@ -46,6 +48,20 @@ func _physics_process(_delta: float) -> void:
 			setup_completed.emit()
 		else:
 			step_changed.emit(current_step)
+		if multiplayer.get_peers().size() > 0:
+			_sync_step.rpc(current_step)
+
+
+@rpc("authority", "reliable")
+func _sync_step(step: int) -> void:
+	current_step = clampi(step, 0, STEP_NAMES.size())
+	for index in range(completed_steps.size()):
+		completed_steps[index] = index < current_step
+	step_changed.emit(current_step)
+
+
+func is_ready_for_storm() -> bool:
+	return current_step >= 4 and tent.is_pole_planted() and tent.are_all_corners_secured()
 
 
 func get_current_step_name() -> String:

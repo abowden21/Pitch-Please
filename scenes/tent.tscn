@@ -103,6 +103,7 @@ mass = 1.0
 shape = SubResource("CylinderShape3D_pole")
 
 [node name="PoleModel" parent="TentPole" instance=ExtResource("4_tent_pole")]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0.07, 0, 0)
 
 [node name="PoleTop" type="Marker3D" parent="TentPole"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
