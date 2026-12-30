@@ -1,7 +1,8 @@
-[gd_scene load_steps=18 format=3 uid="uid://pitch_tent_scene"]
+[gd_scene load_steps=19 format=3 uid="uid://pitch_tent_scene"]
 
 [ext_resource type="Script" path="res://scripts/tent.gd" id="1_tent"]
 [ext_resource type="Script" path="res://scripts/tent_network.gd" id="2_network"]
+[ext_resource type="Script" path="res://scripts/wind_audio.gd" id="3_wind_audio"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_cloth"]
 size = Vector2(4, 4)
@@ -71,6 +72,9 @@ script = ExtResource("1_tent")
 
 [node name="TentNetwork" type="Node3D" parent="."]
 script = ExtResource("2_network")
+
+[node name="WindAudio" type="AudioStreamPlayer" parent="."]
+script = ExtResource("3_wind_audio")
 
 [node name="TentCloth" type="SoftBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
