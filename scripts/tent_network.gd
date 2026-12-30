@@ -3,6 +3,7 @@ extends Node3D
 const SYNC_INTERVAL := 0.1
 const GRAB_DISTANCE := 2.5
 const PLAYER_ROOT_PATH := "/root/TentLab/Players"
+const GrabController := preload("res://scripts/grab_controller.gd")
 
 @onready var tent: Node3D = get_parent()
 @onready var cloth: SoftBody3D = tent.get_node("TentCloth")
@@ -71,11 +72,15 @@ func _update_remote_grabs() -> void:
 	for peer_id in _remote_grabs.keys():
 		var state: Dictionary = _remote_grabs[peer_id]
 		var anchor: StaticBody3D = state["anchor"]
+		if state["type"] == "rigid_body" and state["rigid_body"] == pole:
+			tent.assist_pole_upright()
 		var player := _get_remote_player(peer_id)
 		if player == null:
 			continue
-		var forward := -player.global_transform.basis.z
-		anchor.global_position = player.global_position + forward * GRAB_DISTANCE
+		var camera := player.get_node("Camera3D") as Camera3D
+		anchor.global_position = camera.global_position - camera.global_basis.z * float(state["distance"])
+		if state["type"] == "rigid_body":
+			GrabController.pull_rigid_body(state["rigid_body"], state["offset"], anchor.global_position)
 
 
 func _get_remote_player(peer_id: int) -> Node3D:
@@ -108,14 +113,15 @@ func _apply_tent_snapshot(
 
 
 @rpc("any_peer", "reliable")
-func request_grab_soft_body(soft_body_path: NodePath, point_index: int, peer_id: int) -> void:
+func request_grab_soft_body(soft_body_path: NodePath, point_index: int, distance: float) -> void:
 	if not multiplayer.is_server():
 		return
+	var peer_id := multiplayer.get_remote_sender_id()
 	if _remote_grabs.has(peer_id):
 		_release_remote_grab(peer_id)
 
-	var soft_body := get_node(soft_body_path) as SoftBody3D
-	if soft_body == null or point_index < 0 or point_index >= soft_body.point_count:
+	var soft_body := get_node_or_null(soft_body_path) as SoftBody3D
+	if soft_body != cloth or point_index < 0 or point_index >= cloth.point_count:
 		return
 
 	var player := _get_remote_player(peer_id)
@@ -123,28 +129,31 @@ func request_grab_soft_body(soft_body_path: NodePath, point_index: int, peer_id:
 		return
 
 	var anchor := StaticBody3D.new()
-	var forward := -player.global_transform.basis.z
-	anchor.global_position = player.global_position + forward * GRAB_DISTANCE
 	add_child(anchor, true)
+	var camera := player.get_node("Camera3D") as Camera3D
+	anchor.global_position = camera.global_position - camera.global_basis.z * clampf(distance, 0.8, 5.0)
 
+	tent.mark_cloth_point_held(point_index)
 	soft_body.set_point_pinned(point_index, true, anchor.get_path())
 	_remote_grabs[peer_id] = {
 		"type": "soft_body",
 		"soft_body": soft_body,
 		"point_index": point_index,
 		"anchor": anchor,
+		"distance": clampf(distance, 0.8, 5.0),
 	}
 
 
 @rpc("any_peer", "reliable")
-func request_grab_rigid_body(rigid_body_path: NodePath, peer_id: int) -> void:
+func request_grab_rigid_body(rigid_body_path: NodePath, offset: Vector3, distance: float) -> void:
 	if not multiplayer.is_server():
 		return
+	var peer_id := multiplayer.get_remote_sender_id()
 	if _remote_grabs.has(peer_id):
 		_release_remote_grab(peer_id)
 
-	var rigid_body := get_node(rigid_body_path) as RigidBody3D
-	if rigid_body == null:
+	var rigid_body := get_node_or_null(rigid_body_path) as RigidBody3D
+	if rigid_body == null or not rigid_body.is_in_group("grabbable"):
 		return
 
 	var player := _get_remote_player(peer_id)
@@ -152,22 +161,27 @@ func request_grab_rigid_body(rigid_body_path: NodePath, peer_id: int) -> void:
 		return
 
 	var anchor := StaticBody3D.new()
-	var forward := -player.global_transform.basis.z
-	anchor.global_position = player.global_position + forward * GRAB_DISTANCE
 	add_child(anchor, true)
+	var camera := player.get_node("Camera3D") as Camera3D
+	anchor.global_position = camera.global_position - camera.global_basis.z * clampf(distance, 0.8, 5.0)
 
-	var joint := PinJoint3D.new()
-	joint.node_a = anchor.get_path()
-	joint.node_b = rigid_body.get_path()
-	joint.global_position = anchor.global_position
-	add_child(joint, true)
+	rigid_body.sleeping = false
+	rigid_body.freeze = false
 
 	_remote_grabs[peer_id] = {
 		"type": "rigid_body",
 		"rigid_body": rigid_body,
 		"anchor": anchor,
-		"joint": joint,
+		"offset": offset.limit_length(2.0),
+		"distance": clampf(distance, 0.8, 5.0),
 	}
+
+
+@rpc("any_peer", "unreliable")
+func update_grab_distance(distance: float) -> void:
+	var peer_id := multiplayer.get_remote_sender_id()
+	if multiplayer.is_server() and _remote_grabs.has(peer_id):
+		_remote_grabs[peer_id]["distance"] = clampf(distance, 0.8, 5.0)
 
 
 @rpc("any_peer", "reliable")
@@ -197,10 +211,12 @@ func _release_remote_grab(peer_id: int) -> void:
 			if corner_indices.has(point_index):
 				attached = tent.attach_corner_to_nearest_peg(point_index)
 		if not attached:
-			soft_body.set_point_pinned(point_index, false)
-	elif state["type"] == "rigid_body":
-		var joint: PinJoint3D = state["joint"]
-		joint.queue_free()
+			if soft_body == cloth:
+				tent.release_cloth_point(point_index)
+			else:
+				soft_body.set_point_pinned(point_index, false)
+	elif state["type"] == "rigid_body" and state["rigid_body"] == pole:
+		tent.try_plant_pole()
 
 	anchor.queue_free()
 	_remote_grabs.erase(peer_id)

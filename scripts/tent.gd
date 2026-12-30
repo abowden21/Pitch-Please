@@ -23,6 +23,7 @@ extends Node3D
 @onready var wind_source: Marker3D = get_node(wind_source_path)
 
 var _cloth_point_assignments := {}
+var _held_cloth_points := {}
 var _initial_cloth_points := PackedVector3Array()
 
 
@@ -48,7 +49,11 @@ func _setup_cloth() -> void:
 	for index in range(cloth.point_count):
 		_initial_cloth_points.append(cloth.get_point_transform(index))
 
-	_pin_marker_to_cloth("TentPole/PoleTop")
+	var center_index := _find_closest_cloth_point(Vector3.ZERO)
+	if center_index >= 0:
+		var pole_top := pole.get_node("PoleTop") as Node3D
+		cloth.set_point_pinned(center_index, true, pole_top.get_path())
+		_cloth_point_assignments[center_index] = pole_top.get_path()
 	_assign_corner_to_marker("PegFL/Anchor")
 	_assign_corner_to_marker("PegFR/Anchor")
 	_assign_corner_to_marker("PegBL/Anchor")
@@ -98,7 +103,49 @@ func _find_closest_cloth_point(local_position: Vector3) -> int:
 
 func is_tent_raised() -> bool:
 	var pole_top := get_node("TentPole/PoleTop") as Node3D
-	return pole_top.global_position.y > 1.2
+	return pole_top.global_position.y > 1.2 and pole.global_basis.y.dot(Vector3.UP) > 0.8
+
+
+func try_plant_pole() -> bool:
+	var axis := pole.global_basis.y.normalized()
+	var base := pole.global_position - axis
+	var center := global_position
+	if axis.dot(Vector3.UP) < 0.85 or base.distance_to(center) > 0.75:
+		return false
+	pole.global_transform = Transform3D(Basis.IDENTITY, center + Vector3.UP * 1.03)
+	pole.linear_velocity = Vector3.ZERO
+	pole.angular_velocity = Vector3.ZERO
+	pole.freeze = true
+	return true
+
+
+func release_cloth_point(point_index: int) -> void:
+	_held_cloth_points.erase(point_index)
+	if _cloth_point_assignments.has(point_index):
+		var marker := get_node_or_null(_cloth_point_assignments[point_index]) as Node3D
+		if marker and marker.name == "PoleTop":
+			cloth.set_point_pinned(point_index, true, marker.get_path())
+			return
+	cloth.set_point_pinned(point_index, false)
+
+
+func mark_cloth_point_held(point_index: int) -> void:
+	_held_cloth_points[point_index] = true
+
+
+func is_pole_planted() -> bool:
+	return pole.freeze and is_tent_raised()
+
+
+func assist_pole_upright() -> void:
+	# Help a held pole rotate into its usable pitching orientation.
+	var axis := pole.global_transform.basis.y.normalized()
+	var correction := axis.cross(Vector3.UP)
+	if axis.dot(Vector3.UP) < -0.98:
+		correction = pole.global_transform.basis.x.normalized()
+	# The thin pole has very low axial inertia. Bound angular speed directly
+	# while held to avoid unstable torque feedback in the physics solver.
+	pole.angular_velocity = (correction * 8.0).limit_length(8.0)
 
 
 func get_corner_point_indices() -> Array[int]:
@@ -126,6 +173,7 @@ func get_nearest_peg_anchor(world_position: Vector3) -> Node3D:
 
 
 func attach_corner_to_nearest_peg(point_index: int) -> bool:
+	_held_cloth_points.erase(point_index)
 	if not _cloth_point_assignments.has(point_index):
 		return false
 	if point_index < 0 or point_index >= cloth.point_count:
@@ -146,6 +194,8 @@ func attach_corner_to_nearest_peg(point_index: int) -> bool:
 func get_pinned_corner_count() -> int:
 	var pinned_count := 0
 	for point_index in _cloth_point_assignments:
+		if _held_cloth_points.has(point_index):
+			continue
 		if cloth.is_point_pinned(point_index):
 			var marker_path: NodePath = _cloth_point_assignments[point_index]
 			var marker := get_node_or_null(marker_path) as Node3D
@@ -158,6 +208,8 @@ func get_tent_score() -> Dictionary:
 	var raised := is_tent_raised()
 	var anchored_peg_count := 0
 	for point_index in _cloth_point_assignments:
+		if _held_cloth_points.has(point_index):
+			continue
 		if not cloth.is_point_pinned(point_index):
 			continue
 		var marker_path: NodePath = _cloth_point_assignments[point_index]

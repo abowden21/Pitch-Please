@@ -13,7 +13,7 @@ const STEP_NAMES := [
 
 const STEP_INSTRUCTIONS := [
 	"Grab the orange fabric and lift it off the ground.",
-	"Grab the pole and stand it upright in the middle.",
+	"Hold the pole upright in the middle, then release near the ground to plant it.",
 	"Pull two cloth corners onto their pegs.",
 	"Pull the remaining two corners onto their pegs.",
 	"Hold the tent together until the storm passes.",
@@ -77,7 +77,7 @@ func _is_step_complete(step_index: int) -> bool:
 		0:
 			return _has_any_player_grabbed_cloth()
 		1:
-			return tent.is_tent_raised()
+			return tent.is_pole_planted()
 		2:
 			return tent.get_pinned_corner_count() >= 2
 		3:
