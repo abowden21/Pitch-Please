@@ -246,8 +246,8 @@ func _grab_rigid_body(rigid_body: RigidBody3D, hit_position: Vector3) -> void:
 
 static func pull_rigid_body(body: RigidBody3D, local_offset: Vector3, target: Vector3) -> void:
 	var offset := body.global_basis * local_offset
-	var acceleration := (target - (body.global_position + offset)) * 35.0 - body.linear_velocity * 9.0
-	acceleration = acceleration.limit_length(80.0)
+	var acceleration := (target - (body.global_position + offset)) * 28.0 - body.linear_velocity * 10.0
+	acceleration = acceleration.limit_length(55.0)
 	body.apply_central_force(acceleration * body.mass)
 
 

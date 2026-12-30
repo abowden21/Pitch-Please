@@ -24,6 +24,8 @@ extends Node3D
 
 var _cloth_point_assignments := {}
 var _held_cloth_points := {}
+var _held_pin_positions := {}
+var _held_pin_velocities := {}
 var _initial_cloth_points := PackedVector3Array()
 var _cloth_edges: Array[Vector2i] = []
 var _corner_targets := {}
@@ -36,6 +38,10 @@ var _wind_time := 0.0
 var _corner_fatigue := {}
 var _loose_corner_markers := {}
 var _canvas_material: ShaderMaterial
+var _pole_support_offsets := {}
+var _cloth_neighbors: Array[Array] = []
+var _pole_support_center := Vector3.ZERO
+var _returning_support := {}
 
 
 func _ready() -> void:
@@ -45,10 +51,10 @@ func _ready() -> void:
 
 
 func _setup_cloth() -> void:
-	cloth.linear_stiffness = 0.65
-	cloth.simulation_precision = 8
+	cloth.linear_stiffness = 0.75
+	cloth.simulation_precision = 16
 	cloth.total_mass = 0.8
-	cloth.damping_coefficient = 0.04
+	cloth.damping_coefficient = 0.12
 	cloth.pressure_coefficient = 0.0
 	cloth.collision_layer = 1
 	cloth.collision_mask = 1
@@ -64,18 +70,29 @@ func _setup_cloth() -> void:
 	_initial_cloth_points.clear()
 	for index in range(cloth.point_count):
 		_initial_cloth_points.append(cloth.get_point_transform(index))
+		_cloth_neighbors.append([])
 	# Store neighboring vertices of the regular cloth grid for stretch scoring.
 	for a in range(_initial_cloth_points.size()):
 		for b in range(a + 1, _initial_cloth_points.size()):
 			var distance := _initial_cloth_points[a].distance_to(_initial_cloth_points[b])
 			if distance > 0.01 and distance < 0.40:
 				_cloth_edges.append(Vector2i(a, b))
+				_cloth_neighbors[a].append(b)
+				_cloth_neighbors[b].append(a)
 
-	var center_index := _find_closest_cloth_point(Vector3.ZERO)
-	if center_index >= 0:
-		var pole_top := pole.get_node("PoleTop") as Node3D
-		pin_cloth_to(center_index, pole_top)
-		_cloth_point_assignments[center_index] = pole_top.get_path()
+	# A small curved patch distributes the pole's support across the fabric.
+	# A single pinned vertex creates a needle-like peak when the pole rises.
+	var pole_top := pole.get_node("PoleTop") as Node3D
+	_pole_support_center = pole_top.global_position
+	for index in range(_initial_cloth_points.size()):
+		var rest := _initial_cloth_points[index]
+		var radial := Vector2(rest.x, rest.z)
+		if radial.length() > 0.61:
+			continue
+		var offset := Vector3(radial.x * 0.85, -maxf(0.0, radial.length() - 0.25) * 0.55, radial.y * 0.85)
+		_pole_support_offsets[index] = offset
+		pin_cloth_to(index, pole_top)
+		_cloth_point_assignments[index] = pole_top.get_path()
 	_assign_corner_to_marker("PegFL/Anchor")
 	_assign_corner_to_marker("PegFR/Anchor")
 	_assign_corner_to_marker("PegBL/Anchor")
@@ -234,14 +251,34 @@ func release_cloth_point(point_index: int) -> void:
 		if marker and marker.name == "PoleTop":
 			pin_cloth_to(point_index, marker)
 			return
+	_held_pin_positions.erase(point_index)
+	_held_pin_velocities.erase(point_index)
 	_pin_targets.erase(point_index)
 	cloth.set_point_pinned(point_index, false)
 
 
 func pin_cloth_to(point_index: int, target: Node3D) -> void:
+	if _held_cloth_points.has(point_index):
+		# Start at the fabric's current position instead of teleporting it to
+		# the hand. This avoids a sharp impulse when grabbing near the pole.
+		_held_pin_positions[point_index] = get_cloth_point_global(point_index)
+		_held_pin_velocities[point_index] = Vector3.ZERO
+		cloth.set_point_pinned(point_index, true)
+		_pin_targets[point_index] = target
+		return
+	if _pole_support_offsets.has(point_index) and target == pole.get_node("PoleTop") and _held_pin_positions.has(point_index):
+		_returning_support[point_index] = _held_pin_positions[point_index]
+	_held_pin_positions.erase(point_index)
+	_held_pin_velocities.erase(point_index)
 	cloth.set_point_pinned(point_index, true)
 	_pin_targets[point_index] = target
-	PhysicsServer3D.soft_body_move_point(cloth.get_physics_rid(), point_index, target.global_position)
+	var position := target.global_position
+	if _pole_support_offsets.has(point_index) and target == pole.get_node("PoleTop"):
+		position = _pole_support_center + Vector3(_pole_support_offsets[point_index])
+		position.y = maxf(position.y, global_position.y + 0.06)
+	if _returning_support.has(point_index):
+		position = _returning_support[point_index]
+	PhysicsServer3D.soft_body_move_point(cloth.get_physics_rid(), point_index, position)
 
 
 func _physics_process(delta: float) -> void:
@@ -250,17 +287,22 @@ func _physics_process(delta: float) -> void:
 	if not multiplayer.is_server():
 		return
 	_wind_time += delta
+	var pole_top := pole.get_node("PoleTop") as Node3D
+	_pole_support_center = _pole_support_center.move_toward(pole_top.global_position, 9.0 * delta)
 	var rid := cloth.get_physics_rid()
 	var wind_direction := global_position - wind_source.global_position
 	wind_direction.y = 0.0
 	wind_direction = wind_direction.normalized()
 	var point_force := cloth.total_mass / maxf(1.0, float(cloth.point_count)) * wind_area.wind_force_magnitude * 2.0
+	var points := PackedVector3Array()
+	for index in range(cloth.point_count):
+		points.append(PhysicsServer3D.soft_body_get_point_global_position(rid, index))
 	# The cloth solver can pass through the thin ground collider. Keep free
 	# vertices above the campsite floor so corners remain reachable.
 	for index in range(cloth.point_count):
 		if _pin_targets.has(index):
 			continue
-		var point := PhysicsServer3D.soft_body_get_point_global_position(rid, index)
+		var point := points[index]
 		var flutter := sin(_wind_time * 5.0 + point.x * 3.0 + point.z * 4.0)
 		var force := wind_direction * point_force * (1.0 + flutter * 0.25)
 		force.y = point_force * flutter * 0.22
@@ -268,16 +310,59 @@ func _physics_process(delta: float) -> void:
 		if point.y < global_position.y + 0.06:
 			point.y = global_position.y + 0.06
 			PhysicsServer3D.soft_body_move_point(rid, index, point)
+		_smooth_pole_neighborhood(rid, index, points)
 	# Explicitly move pinned vertices every physics tick. Node attachment paths
 	# alone do not follow moving targets reliably during runtime pitching.
 	for index in _pin_targets.keys():
 		var target: Node3D = _pin_targets[index]
 		if is_instance_valid(target):
-			PhysicsServer3D.soft_body_move_point(cloth.get_physics_rid(), index, target.global_position)
+			var position := target.global_position
+			if _held_pin_positions.has(index):
+				var current: Vector3 = _held_pin_positions[index]
+				var velocity: Vector3 = _held_pin_velocities.get(index, Vector3.ZERO)
+				var difference := position - current
+				var desired := (difference * 12.0).limit_length(5.5)
+				velocity = velocity.move_toward(desired, 18.0 * delta)
+				var step := velocity * delta
+				if difference.length_squared() < 0.000025 or step.dot(difference) >= difference.length_squared():
+					position = position
+					velocity = Vector3.ZERO
+				else:
+					position = current + step
+				_held_pin_velocities[index] = velocity
+				_held_pin_positions[index] = position
+			if _pole_support_offsets.has(index) and target == pole.get_node("PoleTop"):
+				position = _pole_support_center + Vector3(_pole_support_offsets[index])
+				position.y = maxf(position.y, global_position.y + 0.06)
+				if _returning_support.has(index):
+					var returning := Vector3(_returning_support[index]).move_toward(position, 5.0 * delta)
+					_returning_support[index] = returning
+					if returning.distance_to(position) < 0.005:
+						_returning_support.erase(index)
+					position = returning
+			PhysicsServer3D.soft_body_move_point(rid, index, position)
 		else:
 			_pin_targets.erase(index)
 			cloth.set_point_pinned(index, false)
 	_update_corner_loads(wind_direction, wind_area.wind_force_magnitude, delta)
+
+
+func _smooth_pole_neighborhood(rid: RID, index: int, points: PackedVector3Array) -> void:
+	var rest := _initial_cloth_points[index]
+	if Vector2(rest.x, rest.z).length() > 1.3 or _cloth_neighbors[index].is_empty():
+		return
+	var average := Vector3.ZERO
+	for neighbor: int in _cloth_neighbors[index]:
+		average += points[neighbor]
+	average /= float(_cloth_neighbors[index].size())
+	var correction := average - points[index]
+	var deviation := correction.length()
+	if deviation > 0.09:
+		# Remove isolated peaks gradually, keeping natural folds and pinned points.
+		var adjustment := correction.normalized() * minf((deviation - 0.09) * 0.18, 0.02)
+		var position := points[index] + adjustment
+		position.y = maxf(position.y, global_position.y + 0.06)
+		PhysicsServer3D.soft_body_move_point(rid, index, position)
 
 
 func _update_corner_loads(wind_direction: Vector3, strength: float, delta: float) -> void:
@@ -335,7 +420,7 @@ func assist_pole_upright() -> void:
 		correction = pole.global_transform.basis.x.normalized()
 	# The thin pole has very low axial inertia. Bound angular speed directly
 	# while held to avoid unstable torque feedback in the physics solver.
-	pole.angular_velocity = (correction * 8.0).limit_length(8.0)
+	pole.angular_velocity = (correction * 6.0).limit_length(6.0)
 
 
 func get_corner_point_indices() -> Array[int]:
@@ -386,7 +471,7 @@ func attach_corner_to_nearest_peg(point_index: int) -> bool:
 		return false
 
 	var held_target := _pin_targets.get(point_index) as Node3D
-	var point_position := held_target.global_position if held_target else get_cloth_point_global(point_index)
+	var point_position: Vector3 = _held_pin_positions.get(point_index, held_target.global_position if held_target else get_cloth_point_global(point_index))
 	var target_path: NodePath = _corner_targets.get(point_index, NodePath())
 	var anchor := get_node_or_null(target_path) as Node3D
 	if anchor == null:
