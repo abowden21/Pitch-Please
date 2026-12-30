@@ -1,15 +1,56 @@
 extends Node3D
 
-@export var player_path: NodePath = "Player"
+const PLAYER_SCENE := preload("res://scenes/player.tscn")
+const SPAWN_POSITIONS := [
+	Vector3(0, 0.2, 6),
+	Vector3(2, 0.2, 6),
+	Vector3(-2, 0.2, 6),
+	Vector3(0, 0.2, 8),
+]
+
 @export var tent_path: NodePath = "Tent"
 
-@onready var player: CharacterBody3D = get_node(player_path)
+@onready var players: Node3D = $Players
+@onready var spawner: MultiplayerSpawner = $MultiplayerSpawner
 @onready var tent: Node3D = get_node(tent_path)
 
 
 func _ready() -> void:
+	_setup_players()
 	var cloth: SoftBody3D = tent.get_node("TentCloth")
-	cloth.parent_collision_ignore = player.get_path()
+	cloth.parent_collision_ignore = NodePath()
 
-	player.global_position = Vector3(0, 0.2, 6)
-	player.rotation.y = PI
+
+func _setup_players() -> void:
+	if multiplayer.has_multiplayer_peer():
+		if multiplayer.is_server():
+			multiplayer.peer_connected.connect(_on_peer_connected)
+			multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+			_spawn_player(1)
+			for peer_id in multiplayer.get_peers():
+				_spawn_player(peer_id)
+	else:
+		_spawn_player(1)
+
+
+func _on_peer_connected(peer_id: int) -> void:
+	if multiplayer.is_server():
+		_spawn_player(peer_id)
+
+
+func _on_peer_disconnected(peer_id: int) -> void:
+	if not multiplayer.is_server():
+		return
+	var player := players.get_node_or_null(str(peer_id))
+	if player:
+		player.queue_free()
+
+
+func _spawn_player(peer_id: int) -> void:
+	if players.has_node(str(peer_id)):
+		return
+
+	var player := PLAYER_SCENE.instantiate()
+	player.name = str(peer_id)
+	player.position = SPAWN_POSITIONS[players.get_child_count() % SPAWN_POSITIONS.size()]
+	players.add_child(player, true)

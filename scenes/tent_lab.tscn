@@ -8,7 +8,11 @@
 [node name="TentLab" type="Node3D"]
 script = ExtResource("3_lab")
 
-[node name="Player" parent="." instance=ExtResource("1_player")]
+[node name="Players" type="Node3D" parent="."]
+
+[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="."]
+_spawnable_scenes = PackedStringArray("res://scenes/player.tscn")
+spawn_path = NodePath("../Players")
 
 [node name="Tent" parent="." instance=ExtResource("2_tent")]
 

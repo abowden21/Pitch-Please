@@ -10,15 +10,31 @@ const GRAVITY := 9.8
 
 @onready var camera: Camera3D = get_node(camera_path)
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
+@onready var body_mesh: MeshInstance3D = $BodyMesh
+@onready var grab_controller: Node3D = $Camera3D/GrabController
 
 var _camera_pitch := 0.0
 
 
+func _enter_tree() -> void:
+	if name.is_valid_int():
+		set_multiplayer_authority(int(name))
+
+
 func _ready() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if is_multiplayer_authority():
+		body_mesh.visible = false
+		camera.current = true
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	else:
+		body_mesh.visible = true
+		camera.current = false
+		grab_controller.process_mode = Node.PROCESS_MODE_DISABLED
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not is_multiplayer_authority():
+		return
 	if event is InputEventMouseMotion:
 		rotation.y -= event.relative.x * MOUSE_SENSITIVITY
 		_camera_pitch = clamp(_camera_pitch - event.relative.y * MOUSE_SENSITIVITY, -1.2, 1.2)
@@ -28,6 +44,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if not is_multiplayer_authority():
+		return
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
 
