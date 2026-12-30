@@ -24,7 +24,7 @@ const COSMETIC_COLORS := [
 
 var _camera_pitch := 0.0
 var _current_animation := "idle"
-var _action_animation := ""
+var action_animation := ""
 var _action_timer := 0.0
 
 
@@ -72,13 +72,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event.is_action_pressed("grab"):
-		_action_animation = "grab"
+		action_animation = "grab"
 		_action_timer = 0.0
 	elif event.is_action_released("grab"):
-		_action_animation = ""
+		action_animation = ""
 		_action_timer = 0.0
 	elif event.is_action_pressed("interact"):
-		_action_animation = "hammer"
+		action_animation = "hammer"
 		_action_timer = 1.67
 
 
@@ -86,7 +86,7 @@ func _physics_process(delta: float) -> void:
 	if _action_timer > 0.0:
 		_action_timer -= delta
 		if _action_timer <= 0.0:
-			_action_animation = ""
+			action_animation = ""
 			_action_timer = 0.0
 
 	if is_multiplayer_authority():
@@ -117,8 +117,8 @@ func _process_local_movement(delta: float) -> void:
 
 func _update_animation() -> void:
 	var target_animation := "idle"
-	if _action_animation != "":
-		target_animation = _action_animation
+	if action_animation != "":
+		target_animation = action_animation
 	elif not is_on_floor():
 		target_animation = "jump"
 	elif Vector2(velocity.x, velocity.z).length() > 6.0:
