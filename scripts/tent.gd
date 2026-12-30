@@ -1,10 +1,5 @@
 extends Node3D
 
-const WIND_BASE_STRENGTH := 2.0
-const WIND_GUST_STRENGTH := 4.5
-const WIND_GUST_FREQUENCY := 0.16
-const WIND_DIRECTION_CHANGE_SPEED := 0.04
-
 @export var cloth_path: NodePath = "TentCloth"
 @export var pole_path: NodePath = "TentPole"
 @export var peg_paths: Array[NodePath] = [
@@ -28,17 +23,10 @@ const WIND_DIRECTION_CHANGE_SPEED := 0.04
 @onready var wind_source: Marker3D = get_node(wind_source_path)
 
 var _cloth_point_assignments := {}
-var _wind_time := 0.0
-var _wind_direction := 0.0
 
 
 func _ready() -> void:
 	_setup_cloth()
-	_setup_wind()
-
-
-func _physics_process(delta: float) -> void:
-	_update_wind(delta)
 
 
 func _setup_cloth() -> void:
@@ -59,24 +47,6 @@ func _setup_cloth() -> void:
 	_pin_marker_to_cloth("PegFR/Anchor")
 	_pin_marker_to_cloth("PegBL/Anchor")
 	_pin_marker_to_cloth("PegBR/Anchor")
-
-
-func _setup_wind() -> void:
-	wind_area.wind_source_path = wind_source.get_path()
-	wind_area.wind_force_magnitude = WIND_BASE_STRENGTH
-	wind_area.wind_attenuation_factor = 0.05
-
-
-func _update_wind(delta: float) -> void:
-	_wind_time += delta
-	_wind_direction += WIND_DIRECTION_CHANGE_SPEED * delta
-
-	var gust: float = sin(_wind_time * TAU * WIND_GUST_FREQUENCY)
-	var noise: float = randf() * 0.35
-	var strength: float = WIND_BASE_STRENGTH + WIND_GUST_STRENGTH * max(0.0, gust) + noise
-	wind_area.wind_force_magnitude = strength
-
-	wind_source.rotation.y = _wind_direction
 
 
 func _pin_marker_to_cloth(marker_path: NodePath) -> void:

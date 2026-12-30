@@ -1,0 +1,43 @@
+[gd_scene load_steps=3 format=3 uid="uid://pitch_storm_hud_scene"]
+
+[ext_resource type="Script" path="res://scripts/storm_hud.gd" id="1_hud"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud"]
+bg_color = Color(0.08, 0.1, 0.14, 0.75)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+
+[node name="StormHUD" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="Control" type="Control" parent="."]
+anchors_preset = 0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 260.0
+offset_bottom = 120.0
+
+[node name="Panel" type="PanelContainer" parent="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
+
+[node name="VBox" type="VBoxContainer" parent="Control/Panel"]
+
+[node name="PhaseLabel" type="Label" parent="Control/Panel/VBox"]
+text = "Set up camp"
+
+[node name="TimerLabel" type="Label" parent="Control/Panel/VBox"]
+text = "Time left: 75"
+
+[node name="WindLabel" type="Label" parent="Control/Panel/VBox"]
+text = "Wind: 1.0"

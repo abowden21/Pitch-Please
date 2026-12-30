@@ -1,9 +1,11 @@
-[gd_scene load_steps=5 format=3 uid="uid://pitch_tent_lab_scene"]
+[gd_scene load_steps=7 format=3 uid="uid://pitch_tent_lab_scene"]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/tent.tscn" id="2_tent"]
 [ext_resource type="Script" path="res://scripts/tent_lab.gd" id="3_lab"]
 [ext_resource type="PackedScene" path="res://scenes/steam_debug_ui.tscn" id="4_debug"]
+[ext_resource type="Script" path="res://scripts/storm_director.gd" id="5_storm"]
+[ext_resource type="PackedScene" path="res://scenes/storm_hud.tscn" id="6_hud"]
 
 [node name="TentLab" type="Node3D"]
 script = ExtResource("3_lab")
@@ -15,5 +17,11 @@ _spawnable_scenes = PackedStringArray("res://scenes/player.tscn")
 spawn_path = NodePath("../Players")
 
 [node name="Tent" parent="." instance=ExtResource("2_tent")]
+
+[node name="StormDirector" type="Node3D" parent="."]
+script = ExtResource("5_storm")
+tent_path = NodePath("../Tent")
+
+[node name="StormHUD" parent="." instance=ExtResource("6_hud")]
 
 [node name="SteamDebugUI" parent="." instance=ExtResource("4_debug")]
