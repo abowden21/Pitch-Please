@@ -20,6 +20,7 @@ const COSMETIC_COLORS := [
 @onready var camper_model: Node3D = $CamperModel
 @onready var animation_player: AnimationPlayer = camper_model.get_node("AnimationPlayer")
 @onready var grab_controller: Node3D = $Camera3D/GrabController
+@onready var view_model: Node3D = $Camera3D/ViewModel
 @onready var hud: CanvasLayer = $HUD
 
 var _camera_pitch := 0.0
@@ -37,11 +38,13 @@ func _ready() -> void:
 	_apply_cosmetic_color()
 	if is_multiplayer_authority():
 		camper_model.visible = false
+		view_model.visible = true
 		camera.current = true
 		hud.visible = true
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	else:
 		camper_model.visible = true
+		view_model.visible = false
 		camera.current = false
 		hud.visible = false
 		grab_controller.process_mode = Node.PROCESS_MODE_DISABLED

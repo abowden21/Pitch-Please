@@ -241,8 +241,14 @@ def tube(name, points, radius, mat, bone=None, sides=8, closed=False, radii=None
 def sleeve(name, centers, radii, upper_bone, forearm_bone, mat):
     """One continuous sleeve surface with two-bone weights around the elbow."""
     pts = [Vector(point) for point in centers]
+    radii = list(radii)
+    # A short inset shoulder bevel gives a clean cutoff without a spherical cap.
+    start_tangent = (pts[1] - pts[0]).normalized()
+    pts.insert(0, pts[0] - start_tangent * 0.040)
+    radii.insert(0, radii[0] * 0.64)
     sides = 16
     verts, faces = [], []
+    previous_u = None
     for i, (point, radius) in enumerate(zip(pts, radii)):
         if i == 0:
             tangent = pts[1] - point
@@ -251,9 +257,16 @@ def sleeve(name, centers, radii, upper_bone, forearm_bone, mat):
         else:
             tangent = pts[i + 1] - pts[i - 1]
         tangent.normalize()
-        reference = Vector((1, 0, 0))
-        u = tangent.cross(reference).normalized()
+        if previous_u is None:
+            u = tangent.cross(Vector((1, 0, 0))).normalized()
+        else:
+            # Parallel transport avoids a 180-degree ring flip when the elbow turns inward.
+            u = previous_u - tangent * previous_u.dot(tangent)
+            if u.length < 0.001:
+                u = tangent.cross(Vector((0, 0, 1)))
+            u.normalize()
         v = tangent.cross(u).normalized()
+        previous_u = u.copy()
         for j in range(sides):
             angle = 2 * pi * j / sides
             # A subtly oval cross-section keeps the silhouette soft but not inflatable.
@@ -265,17 +278,21 @@ def sleeve(name, centers, radii, upper_bone, forearm_bone, mat):
     faces.append(tuple(reversed(range(sides))))
     faces.append(tuple((len(pts) - 1) * sides + j for j in range(sides)))
     obj = mesh_obj(name, verts, faces, mat)
+    obj.data.polygons[-1].use_smooth = False
+    obj.data.polygons[-2].use_smooth = False
     upper = obj.vertex_groups.new(name=upper_bone)
     forearm = obj.vertex_groups.new(name=forearm_bone)
     chest = obj.vertex_groups.new(name="chest")
     for i in range(len(pts)):
         if i == 0:
-            weights = {chest: 0.25, upper: 0.75}
+            weights = {chest: 0.50, upper: 0.50}
         elif i == 1:
-            weights = {upper: 1.0}
+            weights = {chest: 0.25, upper: 0.75}
         elif i == 2:
-            weights = {upper: 0.78, forearm: 0.22}
+            weights = {upper: 1.0}
         elif i == 3:
+            weights = {upper: 0.78, forearm: 0.22}
+        elif i == 4:
             weights = {upper: 0.32, forearm: 0.68}
         else:
             weights = {forearm: 1.0}
@@ -308,13 +325,13 @@ def make_rig():
     specs = {
         "chest": ((0, 0, -0.03), (0, 0, 0.07), None),
         "upper_arm.L": ((0.185, -0.035, -0.055), (0.285, 0.185, -0.240), "chest"),
-        "forearm.L": ((0.285, 0.185, -0.240), (0.235, 0.390, -0.190), "upper_arm.L"),
-        "hand.L": ((0.235, 0.390, -0.190), (0.225, 0.555, -0.105), "forearm.L"),
+        "forearm.L": ((0.285, 0.185, -0.240), (0.215, 0.390, -0.190), "upper_arm.L"),
+        "hand.L": ((0.215, 0.390, -0.190), (0.205, 0.555, -0.105), "forearm.L"),
         "upper_arm.R": ((-0.185, -0.035, -0.055), (-0.310, 0.160, -0.290), "chest"),
-        "forearm.R": ((-0.310, 0.160, -0.290), (-0.265, 0.365, -0.195), "upper_arm.R"),
-        "hand.R": ((-0.265, 0.365, -0.195), (-0.260, 0.475, -0.070), "forearm.R"),
+        "forearm.R": ((-0.310, 0.160, -0.290), (-0.215, 0.365, -0.195), "upper_arm.R"),
+        "hand.R": ((-0.215, 0.365, -0.195), (-0.210, 0.475, -0.070), "forearm.R"),
     }
-    mallet_base = Vector((-0.260, 0.425, -0.215))
+    mallet_base = Vector((-0.210, 0.425, -0.215))
     mallet_direction = Vector((-0.10, 0.16, 1.0)).normalized()
     specs["mallet"] = (mallet_base, mallet_base + mallet_direction * 0.18, "hand.R")
     for name, (head, tail, parent) in specs.items():
@@ -346,8 +363,8 @@ def make_arms(palette):
                 (0.278, 0.135, -0.210),
                 (0.285, 0.185, -0.240),
                 (0.275, 0.235, -0.232),
-                (0.252, 0.325, -0.205),
-                (0.235, 0.390, -0.190),
+                (0.232, 0.325, -0.205),
+                (0.215, 0.390, -0.190),
             ],
             "radii": [0.125, 0.119, 0.107, 0.105, 0.102, 0.089, 0.073],
         },
@@ -358,9 +375,9 @@ def make_arms(palette):
                 (-0.245, 0.025, -0.145),
                 (-0.300, 0.105, -0.255),
                 (-0.310, 0.160, -0.290),
-                (-0.303, 0.210, -0.270),
-                (-0.282, 0.300, -0.225),
-                (-0.265, 0.365, -0.195),
+                (-0.275, 0.210, -0.270),
+                (-0.240, 0.300, -0.225),
+                (-0.215, 0.365, -0.195),
             ],
             "radii": [0.125, 0.120, 0.108, 0.106, 0.102, 0.089, 0.074],
         },
@@ -373,16 +390,7 @@ def make_arms(palette):
         forearm = "forearm." + side_name
         hand = "hand." + side_name
         parts.append(sleeve("sleeve_" + side_name, centers, radii, upper, forearm, palette["teal"]))
-        parts.append(uv("shoulder_cap_" + side_name, centers[0], (0.128, 0.122, 0.126), palette["teal"], upper))
-        # A narrow outer seam and a reinforced elbow patch read clearly at first-person distance.
-        seam_points = []
-        for point, radius in zip(centers[1:4], radii[1:4]):
-            seam_points.append(point + Vector((s * radius * 0.90, -0.006, 0.018)))
-        parts.append(tube("upper_sleeve_seam_" + side_name, seam_points, 0.0055, palette["teal_light"], upper, 7))
-        seam_points = []
-        for point, radius in zip(centers[3:], radii[3:]):
-            seam_points.append(point + Vector((s * radius * 0.90, -0.006, 0.018)))
-        parts.append(tube("fore_sleeve_seam_" + side_name, seam_points, 0.0055, palette["teal_light"], forearm, 7))
+        # A reinforced elbow patch reads clearly without adding visual noise to the sleeve.
         elbow = centers[3]
         patch_location = elbow + Vector((s * radii[3] * 0.91, 0.005, 0.005))
         parts.append(uv("elbow_patch_" + side_name, patch_location, (0.018, 0.072, 0.065), palette["elbow"], forearm, 16, 8))
@@ -404,56 +412,50 @@ def make_arms(palette):
 
     # Left hand: open, softly cupped mitten with a clearly separated inward thumb.
     left_rot = (0.24, -0.04, -0.045)
-    parts.append(superellipsoid("left_open_mitten", (0.228, 0.492, -0.133),
+    parts.append(superellipsoid("left_open_mitten", (0.208, 0.492, -0.133),
                                 (0.083, 0.113, 0.052), palette["mitten"], "hand.L", left_rot))
     parts.append(tube(
         "left_open_thumb",
-        [(0.166, 0.446, -0.132), (0.132, 0.468, -0.103),
-         (0.119, 0.502, -0.073), (0.127, 0.532, -0.057)],
+        [(0.146, 0.446, -0.132), (0.112, 0.468, -0.103),
+         (0.099, 0.502, -0.073), (0.107, 0.532, -0.057)],
         0.04, palette["mitten"], "hand.L", 12,
         radii=[0.043, 0.043, 0.034, 0.014],
     ))
-    parts.append(superellipsoid("left_mitten_reinforcement", (0.228, 0.493, -0.079),
-                                (0.057, 0.068, 0.008), palette["mitten_light"], "hand.L", left_rot,
+    parts.append(superellipsoid("left_mitten_reinforcement", (0.208, 0.493, -0.080),
+                                (0.055, 0.065, 0.006), palette["mitten_light"], "hand.L", left_rot,
                                 exponent=0.82, segments=16, rings=8))
     # Simple sewn U-edge, not a texture, so it remains crisp without external maps.
     parts.append(tube(
         "left_mitten_seam",
-        [(0.184, 0.450, -0.072), (0.176, 0.495, -0.062),
-         (0.192, 0.544, -0.060), (0.228, 0.559, -0.059),
-         (0.265, 0.541, -0.062), (0.279, 0.493, -0.073)],
-        0.0032, palette["mitten_seam"], "hand.L", 6,
+        [(0.164, 0.450, -0.074), (0.156, 0.495, -0.066),
+         (0.172, 0.540, -0.064), (0.208, 0.554, -0.063),
+         (0.245, 0.538, -0.066), (0.259, 0.493, -0.075)],
+        0.0024, palette["mitten_seam"], "hand.L", 6,
     ))
     parts.append(tube(
         "left_thumb_seam",
-        [(0.143, 0.462, -0.071), (0.133, 0.485, -0.054), (0.132, 0.510, -0.043)],
-        0.0028, palette["mitten_seam"], "hand.L", 6,
+        [(0.123, 0.462, -0.071), (0.113, 0.485, -0.054), (0.112, 0.510, -0.043)],
+        0.0024, palette["mitten_seam"], "hand.L", 6,
     ))
 
     # Right hand: closed grip wrapped around the mallet's rubber handle.
-    parts.append(superellipsoid("right_gripping_mitten", (-0.260, 0.432, -0.108),
+    parts.append(superellipsoid("right_gripping_mitten", (-0.210, 0.432, -0.108),
                                 (0.088, 0.083, 0.094), palette["mitten"], "hand.R",
                                 (-0.08, 0.02, 0.02), exponent=0.72))
-    parts.append(superellipsoid("right_knuckle_roll", (-0.260, 0.374, -0.085),
+    parts.append(superellipsoid("right_knuckle_roll", (-0.210, 0.374, -0.085),
                                 (0.078, 0.035, 0.066), palette["mitten_light"], "hand.R",
                                 (0.04, 0, 0), exponent=0.75, segments=16, rings=10))
     parts.append(tube(
         "right_wrapped_thumb",
-        [(-0.192, 0.431, -0.106), (-0.190, 0.391, -0.065),
-         (-0.218, 0.363, -0.036), (-0.265, 0.360, -0.030)],
+        [(-0.142, 0.431, -0.106), (-0.140, 0.391, -0.065),
+         (-0.168, 0.363, -0.036), (-0.215, 0.360, -0.030)],
         0.035, palette["mitten"], "hand.R", 12,
         radii=[0.041, 0.039, 0.032, 0.014],
     ))
-    for index, z in enumerate((-0.078, -0.110)):
-        parts.append(tube(
-            "right_grip_seam_%02d" % index,
-            [(-0.306, 0.349, z + 0.006), (-0.271, 0.340, z), (-0.235, 0.349, z - 0.003)],
-            0.0026, palette["mitten_seam"], "hand.R", 6,
-        ))
     parts.append(tube(
         "right_thumb_seam",
-        [(-0.199, 0.374, -0.046), (-0.222, 0.349, -0.019), (-0.252, 0.347, -0.016)],
-        0.0027, palette["mitten_seam"], "hand.R", 6,
+        [(-0.149, 0.379, -0.048), (-0.172, 0.356, -0.025), (-0.202, 0.352, -0.022)],
+        0.0022, palette["mitten_seam"], "hand.R", 6,
     ))
 
     mesh = join(parts, "first_person_arms_mesh")
@@ -573,8 +575,8 @@ def make_animations(rig):
 
 def studio():
     scene = bpy.context.scene
-    target = Vector((0, 0.33, -0.055))
-    bpy.ops.object.camera_add(location=(0.02, -0.70, 0.22))
+    target = Vector((0, 0.25, -0.075))
+    bpy.ops.object.camera_add(location=(1.05, -1.35, 0.75))
     camera = bpy.context.object
     camera.name = "preview_camera"
     camera.rotation_euler = (target - camera.location).to_track_quat("-Z", "Y").to_euler()

@@ -15,6 +15,7 @@ dist/
 *.zip
 *.dmg
 *.tar.xz
+*.blend1
 
 # Logs and temporary files
 *.log

@@ -1,8 +1,10 @@
-[gd_scene load_steps=7 format=3 uid="uid://pitch_player_scene"]
+[gd_scene load_steps=9 format=3 uid="uid://pitch_player_scene"]
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/grab_controller.gd" id="2_grab"]
 [ext_resource type="PackedScene" path="res://assets/models/camper.glb" id="3_camper"]
+[ext_resource type="PackedScene" path="res://assets/models/first_person_arms.glb" id="4_arms"]
+[ext_resource type="Script" path="res://scripts/view_model.gd" id="5_view_model"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
 radius = 0.35
@@ -34,6 +36,12 @@ fov = 70.0
 
 [node name="GrabController" type="Node3D" parent="Camera3D"]
 script = ExtResource("2_grab")
+
+[node name="ViewModel" type="Node3D" parent="Camera3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.22, -0.38)
+script = ExtResource("5_view_model")
+
+[node name="FirstPersonArms" parent="Camera3D/ViewModel" instance=ExtResource("4_arms")]
 
 [node name="HandAnchor" type="StaticBody3D" parent="Camera3D/GrabController"]
 
