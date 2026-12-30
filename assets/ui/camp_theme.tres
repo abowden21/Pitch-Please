@@ -1,0 +1,182 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://assets/ui/fonts/Nunito.ttf" id="1_font"]
+
+[sub_resource type="FontVariation" id="Body"]
+base_font = ExtResource("1_font")
+variation_opentype = {2003265652: 680.0}
+
+[sub_resource type="FontVariation" id="Heavy"]
+base_font = ExtResource("1_font")
+variation_opentype = {2003265652: 920.0}
+
+[sub_resource type="StyleBoxFlat" id="Panel"]
+content_margin_left = 24.0
+content_margin_top = 24.0
+content_margin_right = 24.0
+content_margin_bottom = 24.0
+bg_color = Color(0.0627, 0.1804, 0.1961, 0.9569)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.2784, 0.4549, 0.4275, 1.0)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+
+[sub_resource type="StyleBoxFlat" id="Action"]
+content_margin_left = 22.0
+content_margin_top = 13.0
+content_margin_right = 22.0
+content_margin_bottom = 13.0
+bg_color = Color(0.0902, 0.2667, 0.2824, 0.9608)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.3137, 0.5098, 0.4745, 1.0)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="Hover"]
+content_margin_left = 22.0
+content_margin_top = 13.0
+content_margin_right = 22.0
+content_margin_bottom = 13.0
+bg_color = Color(0.1569, 0.3569, 0.349, 1.0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.5569, 0.851, 0.7451, 1.0)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="Down"]
+content_margin_left = 22.0
+content_margin_top = 13.0
+content_margin_right = 22.0
+content_margin_bottom = 13.0
+bg_color = Color(0.0549, 0.2118, 0.2314, 1.0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.5569, 0.851, 0.7451, 1.0)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="Disabled"]
+content_margin_left = 22.0
+content_margin_top = 13.0
+content_margin_right = 22.0
+content_margin_bottom = 13.0
+bg_color = Color(0.0941, 0.2118, 0.2196, 1.0)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="Gold"]
+content_margin_left = 22.0
+content_margin_top = 13.0
+content_margin_right = 22.0
+content_margin_bottom = 13.0
+bg_color = Color(1.0, 0.7686, 0.3373, 1.0)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="Bright"]
+content_margin_left = 22.0
+content_margin_top = 13.0
+content_margin_right = 22.0
+content_margin_bottom = 13.0
+bg_color = Color(1.0, 0.8549, 0.5137, 1.0)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="Amber"]
+content_margin_left = 22.0
+content_margin_top = 13.0
+content_margin_right = 22.0
+content_margin_bottom = 13.0
+bg_color = Color(0.9373, 0.6471, 0.2667, 1.0)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="Focus"]
+draw_center = false
+expand_margin_left = 6.0
+expand_margin_top = 6.0
+expand_margin_right = 6.0
+expand_margin_bottom = 6.0
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1.0, 0.9529, 0.8392, 1.0)
+corner_radius_top_left = 19
+corner_radius_top_right = 19
+corner_radius_bottom_right = 19
+corner_radius_bottom_left = 19
+
+[resource]
+default_font = SubResource("Body")
+default_font_size = 24
+PanelContainer/styles/panel = SubResource("Panel")
+Label/colors/font_color = Color(1, 0.953, 0.839, 1)
+Heading/base_type = &"Label"
+Heading/fonts/font = SubResource("Heavy")
+Heading/font_sizes/font_size = 48
+Button/constants/h_separation = 20
+Button/fonts/font = SubResource("Heavy")
+Button/font_sizes/font_size = 31
+Button/styles/normal = SubResource("Action")
+Button/styles/hover = SubResource("Hover")
+Button/styles/pressed = SubResource("Down")
+Button/styles/hover_pressed = SubResource("Down")
+Button/styles/disabled = SubResource("Disabled")
+Button/styles/focus = SubResource("Focus")
+PrimaryButton/base_type = &"Button"
+PrimaryButton/styles/normal = SubResource("Gold")
+PrimaryButton/styles/hover = SubResource("Bright")
+PrimaryButton/styles/pressed = SubResource("Amber")
+PrimaryButton/styles/hover_pressed = SubResource("Amber")
+Button/colors/font_color = Color(1.0, 0.9529, 0.8392, 1.0)
+Button/colors/icon_normal_color = Color(1.0, 0.9529, 0.8392, 1.0)
+Button/colors/font_hover_color = Color(1.0, 0.9529, 0.8392, 1.0)
+Button/colors/icon_hover_color = Color(1.0, 0.9529, 0.8392, 1.0)
+Button/colors/font_pressed_color = Color(1.0, 0.9529, 0.8392, 1.0)
+Button/colors/icon_pressed_color = Color(1.0, 0.9529, 0.8392, 1.0)
+Button/colors/font_hover_pressed_color = Color(1.0, 0.9529, 0.8392, 1.0)
+Button/colors/icon_hover_pressed_color = Color(1.0, 0.9529, 0.8392, 1.0)
+Button/colors/font_focus_color = Color(1.0, 0.9529, 0.8392, 1.0)
+Button/colors/icon_focus_color = Color(1.0, 0.9529, 0.8392, 1.0)
+Button/colors/font_disabled_color = Color(0.5608, 0.6627, 0.6275, 1.0)
+Button/colors/icon_disabled_color = Color(0.5608, 0.6627, 0.6275, 1.0)
+PrimaryButton/colors/font_color = Color(0.0627, 0.1804, 0.1961, 1.0)
+PrimaryButton/colors/icon_normal_color = Color(0.0627, 0.1804, 0.1961, 1.0)
+PrimaryButton/colors/font_hover_color = Color(0.0627, 0.1804, 0.1961, 1.0)
+PrimaryButton/colors/icon_hover_color = Color(0.0627, 0.1804, 0.1961, 1.0)
+PrimaryButton/colors/font_pressed_color = Color(0.0627, 0.1804, 0.1961, 1.0)
+PrimaryButton/colors/icon_pressed_color = Color(0.0627, 0.1804, 0.1961, 1.0)
+PrimaryButton/colors/font_hover_pressed_color = Color(0.0627, 0.1804, 0.1961, 1.0)
+PrimaryButton/colors/icon_hover_pressed_color = Color(0.0627, 0.1804, 0.1961, 1.0)
+PrimaryButton/colors/font_focus_color = Color(0.0627, 0.1804, 0.1961, 1.0)
+PrimaryButton/colors/icon_focus_color = Color(0.0627, 0.1804, 0.1961, 1.0)
+PrimaryButton/colors/font_disabled_color = Color(0.5608, 0.6627, 0.6275, 1.0)
+PrimaryButton/colors/icon_disabled_color = Color(0.5608, 0.6627, 0.6275, 1.0)

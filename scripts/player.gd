@@ -26,6 +26,7 @@ const COSMETIC_COLORS := [
 var _camera_pitch := 0.0
 var _current_animation := "idle"
 var action_animation := ""
+var aim_pitch := 0.0
 var _action_timer := 0.0
 
 
@@ -71,6 +72,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		rotation.y -= event.relative.x * MOUSE_SENSITIVITY
 		_camera_pitch = clamp(_camera_pitch - event.relative.y * MOUSE_SENSITIVITY, -1.2, 1.2)
+		aim_pitch = _camera_pitch
 		camera.rotation.x = _camera_pitch
 	elif event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -94,6 +96,8 @@ func _physics_process(delta: float) -> void:
 
 	if is_multiplayer_authority():
 		_process_local_movement(delta)
+	else:
+		camera.rotation.x = aim_pitch
 	_update_animation()
 
 

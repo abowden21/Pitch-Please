@@ -1,10 +1,13 @@
-[gd_scene load_steps=9 format=3 uid="uid://pitch_player_scene"]
+[gd_scene format=3 uid="uid://pitch_player_scene"]
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/grab_controller.gd" id="2_grab"]
 [ext_resource type="PackedScene" path="res://assets/models/camper.glb" id="3_camper"]
 [ext_resource type="PackedScene" path="res://assets/models/first_person_arms.glb" id="4_arms"]
 [ext_resource type="Script" path="res://scripts/view_model.gd" id="5_view_model"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/reticle.svg" id="6_aim"]
+[ext_resource type="Theme" path="res://assets/ui/camp_theme.tres" id="7_theme"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
 radius = 0.35
@@ -20,6 +23,9 @@ properties/1/replication_mode = 1
 properties/2/path = NodePath(".:action_animation")
 properties/2/spawn = true
 properties/2/replication_mode = 1
+properties/3/path = NodePath(".:aim_pitch")
+properties/3/spawn = true
+properties/3/replication_mode = 1
 
 [node name="Player" type="CharacterBody3D"]
 script = ExtResource("1_player")
@@ -58,18 +64,37 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Dot" type="ColorRect" parent="HUD/Crosshair"]
-custom_minimum_size = Vector2(6, 6)
-color = Color(1, 1, 1, 0.85)
+[node name="Reticle" type="TextureRect" parent="HUD/Crosshair"]
+mouse_filter = 2
+texture = ExtResource("6_aim")
+
+[node name="InteractionHint" type="Label" parent="HUD"]
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_right = 240.0
+offset_top = 35.0
+offset_bottom = 72.0
+mouse_filter = 2
+theme = ExtResource("7_theme")
+theme_override_colors/font_outline_color = Color(0.035, 0.13, 0.15, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 23
+horizontal_alignment = 1
 
 [node name="ControlsHint" type="Label" parent="HUD"]
-anchors_preset = 3
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -260.0
-offset_top = 20.0
-offset_right = -20.0
-offset_bottom = 60.0
+offset_left = -540.0
+offset_top = 31.0
+offset_right = -32.0
+offset_bottom = 69.0
 grow_horizontal = 0
-text = "LMB grab/release · Scroll distance"
+theme = ExtResource("7_theme")
+theme_override_colors/font_outline_color = Color(0.035, 0.13, 0.15, 0.96)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 22
+text = "Hold left click to grab   ·   Scroll to adjust reach"
 horizontal_alignment = 2

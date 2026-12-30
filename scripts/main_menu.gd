@@ -13,12 +13,14 @@ const GAME_SCENE_PATH := "res://scenes/tent_lab.tscn"
 
 
 func _ready() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	SteamManager.lobby_status_changed.connect(_on_lobby_status_changed)
 	host_button.pressed.connect(_on_host_pressed)
 	invite_button.pressed.connect(_on_invite_pressed)
 	start_button.pressed.connect(_on_start_pressed)
 	solo_button.pressed.connect(_on_solo_pressed)
 	help_button.pressed.connect(_on_help_pressed)
+	help_overlay.closed.connect(help_button.grab_focus)
 	leave_button.pressed.connect(_on_leave_pressed)
 	_update_ui(SteamManager.get_status_text())
 
@@ -49,7 +51,7 @@ func _on_solo_pressed() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
+	if help_overlay.visible and event.is_action_pressed("ui_cancel"):
 		help_overlay.hide_help()
 
 
@@ -70,7 +72,10 @@ func start_game(game_scene_path: String) -> void:
 func _update_ui(status: String) -> void:
 	status_label.text = status
 	var in_lobby := SteamManager.lobby_id > 0
-	host_button.disabled = in_lobby
-	invite_button.disabled = not in_lobby
-	start_button.disabled = not (in_lobby and SteamManager.is_host)
-	leave_button.disabled = not in_lobby
+	solo_button.visible = not in_lobby
+	host_button.visible = not in_lobby
+	invite_button.visible = in_lobby
+	start_button.visible = in_lobby and SteamManager.is_host
+	leave_button.visible = in_lobby
+	if in_lobby and not SteamManager.is_host:
+		status_label.text = "%s · Waiting for the host" % status

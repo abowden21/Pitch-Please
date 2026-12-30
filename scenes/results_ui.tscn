@@ -1,62 +1,59 @@
-[gd_scene load_steps=3 format=3 uid="uid://pitch_results_ui_scene"]
+[gd_scene format=3 uid="uid://pitch_results_ui_scene"]
 
-[ext_resource type="Script" path="res://scripts/results_ui.gd" id="1_results"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_results"]
-bg_color = Color(0.08, 0.1, 0.14, 0.92)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-content_margin_left = 24.0
-content_margin_top = 20.0
-content_margin_right = 24.0
-content_margin_bottom = 20.0
+[ext_resource type="Script" path="res://scripts/results_ui.gd" id="1_script"]
+[ext_resource type="Theme" path="res://assets/ui/camp_theme.tres" id="2_theme"]
+[ext_resource type="Texture2D" path="res://icon.svg" id="3_badge"]
 
 [node name="ResultsUI" type="CanvasLayer"]
-script = ExtResource("1_results")
+layer = 5
+visible = false
+script = ExtResource("1_script")
 
-[node name="Control" type="Control" parent="."]
+[node name="Control" type="ColorRect" parent="."]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("2_theme")
+color = Color(0.015, 0.06, 0.085, 0.72)
 
-[node name="Panel" type="Control" parent="Control"]
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -180.0
-offset_top = -150.0
-offset_right = 180.0
-offset_bottom = 150.0
+[node name="Panel" type="CenterContainer" parent="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
 [node name="PanelContainer" type="PanelContainer" parent="Control/Panel"]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_results")
+custom_minimum_size = Vector2(670, 760)
 
 [node name="VBox" type="VBoxContainer" parent="Control/Panel/PanelContainer"]
+theme_override_constants/separation = 16
 alignment = 1
 
+[node name="Badge" type="TextureRect" parent="Control/Panel/PanelContainer/VBox"]
+custom_minimum_size = Vector2(96, 96)
+texture = ExtResource("3_badge")
+expand_mode = 1
+stretch_mode = 5
+
 [node name="Title" type="Label" parent="Control/Panel/PanelContainer/VBox"]
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 46
 text = "Storm Results"
 horizontal_alignment = 1
 
 [node name="LevelLabel" type="Label" parent="Control/Panel/PanelContainer/VBox"]
-text = "Level 1: Meadow Camp"
+theme_override_colors/font_color = Color(0.557, 0.851, 0.745, 1)
+text = "Level 1 · Meadow Camp"
 horizontal_alignment = 1
 
 [node name="ScoreLabel" type="Label" parent="Control/Panel/PanelContainer/VBox"]
-text = "Score: 0"
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 64
+theme_override_colors/font_color = Color(1, 0.769, 0.337, 1)
+text = "0 / 100"
 horizontal_alignment = 1
 
 [node name="RaisedLabel" type="Label" parent="Control/Panel/PanelContainer/VBox"]
@@ -71,8 +68,21 @@ horizontal_alignment = 1
 text = "Fabric integrity: 0%"
 horizontal_alignment = 1
 
+[node name="Spacer" type="Control" parent="Control/Panel/PanelContainer/VBox"]
+custom_minimum_size = Vector2(0, 12)
+
 [node name="PlayAgainButton" type="Button" parent="Control/Panel/PanelContainer/VBox"]
-text = "Play Again"
+custom_minimum_size = Vector2(428, 76)
+size_flags_horizontal = 4
+theme_type_variation = &"PrimaryButton"
+text = "Next Camp"
+
+[node name="ReplayButton" type="Button" parent="Control/Panel/PanelContainer/VBox"]
+custom_minimum_size = Vector2(428, 60)
+size_flags_horizontal = 4
+text = "Replay This Camp"
 
 [node name="LobbyButton" type="Button" parent="Control/Panel/PanelContainer/VBox"]
+custom_minimum_size = Vector2(428, 76)
+size_flags_horizontal = 4
 text = "Return to Lobby"

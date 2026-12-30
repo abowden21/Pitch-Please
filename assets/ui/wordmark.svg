@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="660" viewBox="0 0 600 330">
+  <!-- Hand-lettered in two lines so the silhouette works over the tree line. -->
+  <defs>
+    <path id="P" fill-rule="evenodd" d="M4 5Q23 0 47 2Q88 3 86 41Q85 79 40 78L41 111L7 113ZM39 27L40 54Q57 54 57 39Q57 26 39 27Z"/>
+    <path id="E" d="M3 5L75 2L76 29L37 31L37 46L68 44L69 68L38 69L38 85L77 82L77 110L4 113Z"/>
+    <g id="pitch">
+      <use xlink:href="#P" transform="rotate(-2 44 55)"/>
+      <path d="M94 4L129 2L130 111L96 113Z"/>
+      <path d="M138 3L224 1L225 32L199 33L197 112L163 111L163 33L138 34Z"/>
+      <path d="M312 11L301 39Q289 29 277 31Q259 34 260 60Q261 85 280 84Q292 84 303 74L314 101Q299 115 274 115Q225 115 225 59Q225 4 273 0Q298-2 312 11Z"/>
+      <path d="M322 3L355 2L356 42L378 42L379 2L413 4L411 112L377 113L378 72L356 73L355 111L322 112Z"/>
+    </g>
+    <g id="please">
+      <use xlink:href="#P"/>
+      <path d="M94 4L129 2L130 82L166 81L168 110L96 113Z"/>
+      <use xlink:href="#E" x="173"/>
+      <path fill-rule="evenodd" d="M251 111L288 2L326 1L357 110L323 112L319 94L289 94L284 113ZM294 71L315 71L305 32Z"/>
+      <path d="M436 11L425 36Q411 28 398 28Q387 28 388 36Q389 41 405 46Q440 57 438 82Q435 116 393 115Q371 115 354 102L366 77Q381 88 397 88Q407 88 406 80Q405 75 390 70Q356 59 357 34Q358 0 398 0Q422 0 436 11Z"/>
+      <use xlink:href="#E" x="444" transform="rotate(2 482 56)"/>
+    </g>
+  </defs>
+  <g transform="rotate(-4 300 165)" stroke-linejoin="round">
+    <g transform="translate(65 29) scale(1.14 1.12)">
+      <use xlink:href="#pitch" y="9" fill="#0a252b" stroke="#0a252b" stroke-width="17"/>
+      <use xlink:href="#pitch" y="7" fill="#cc7140" stroke="#cc7140" stroke-width="3"/>
+      <use xlink:href="#pitch" fill="#fff2d0" stroke="#fff2d0" stroke-width="3"/>
+    </g>
+    <g transform="translate(22 170) scale(1.06 1.04)">
+      <use xlink:href="#please" y="9" fill="#0a252b" stroke="#0a252b" stroke-width="16"/>
+      <use xlink:href="#please" y="7" fill="#b7502b" stroke="#b7502b" stroke-width="3"/>
+      <use xlink:href="#please" fill="#ffc252" stroke="#ffc252" stroke-width="3"/>
+    </g>
+    <path fill="#ffc456" d="m32 46 5 20 15 6-16 4-5 20-4-20-16-5 16-5zM558 93l6 20 19 5-19 6-6 20-5-20-15-6 15-5z"/>
+    <path fill="#fff3d6" d="m45 101 3 10 8 3-8 3-3 10-3-10-8-3 8-3zM573 48l3 11 11 4-11 3-3 11-3-11-10-3 10-4z"/>
+  </g>
+</svg>

@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3 uid="uid://pitch_tent_lab_scene"]
+[gd_scene format=3 uid="uid://pitch_tent_lab_scene"]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/tent.tscn" id="2_tent"]
@@ -13,9 +13,25 @@
 [ext_resource type="PackedScene" path="res://assets/models/lantern.glb" id="12_lantern"]
 [ext_resource type="PackedScene" path="res://assets/models/tent_mallet.glb" id="13_mallet"]
 [ext_resource type="Script" path="res://scripts/setup_manager.gd" id="14_setup"]
+[ext_resource type="PackedScene" path="res://scenes/meadow.tscn" id="15_meadow"]
+[ext_resource type="PackedScene" path="res://assets/models/camp_chair.glb" id="16_chair"]
+[ext_resource type="PackedScene" path="res://assets/models/cooler.glb" id="17_cooler"]
+[ext_resource type="PackedScene" path="res://assets/models/firewood.glb" id="18_wood"]
+[ext_resource type="PackedScene" path="res://scenes/firelight.tscn" id="19_fire"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_mallet"]
 size = Vector3(0.12, 0.55, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="Material_rain"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.78, 0.9, 0.98, 0.36)
+proximity_fade_enabled = true
+proximity_fade_distance = 0.4
+
+[sub_resource type="BoxMesh" id="Mesh_rain"]
+material = SubResource("Material_rain")
+size = Vector3(0.008, 0.24, 0.008)
 
 [node name="TentLab" type="Node3D"]
 script = ExtResource("3_lab")
@@ -28,7 +44,38 @@ spawn_path = NodePath("../Players")
 
 [node name="Tent" parent="." instance=ExtResource("2_tent")]
 
+[node name="Meadow" parent="." instance=ExtResource("15_meadow")]
+
+[node name="Rain" type="CPUParticles3D" parent="."]
+visible = false
+position = Vector3(-1.2, 7, 0)
+emitting = false
+cast_shadow = 0
+amount = 1500
+lifetime = 0.85
+mesh = SubResource("Mesh_rain")
+emission_shape = 3
+emission_box_extents = Vector3(18, 0.25, 18)
+particle_flag_align_y = true
+direction = Vector3(0.28, -1, 0)
+spread = 2.0
+gravity = Vector3(0, -2, 0)
+initial_velocity_min = 10.5
+initial_velocity_max = 13.0
+
 [node name="Props" type="Node3D" parent="."]
+
+[node name="CampChair" parent="Props" instance=ExtResource("16_chair")]
+position = Vector3(5.52, -0.015, 3.21)
+rotation = Vector3(0, 2.06, 0)
+
+[node name="Cooler" parent="Props" instance=ExtResource("17_cooler")]
+position = Vector3(4.38, 0, 2.44)
+rotation = Vector3(0, 2.86, 0)
+
+[node name="Firewood" parent="Props" instance=ExtResource("18_wood")]
+position = Vector3(6.15, 0, 4.77)
+rotation = Vector3(0, 1.05, 0)
 
 [node name="PineTree1" parent="Props" instance=ExtResource("8_pine_tree")]
 transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -9, 0, -7)
@@ -60,6 +107,8 @@ transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 4, 0, 9)
 [node name="Campfire" parent="Props" instance=ExtResource("10_campfire")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 4)
 
+[node name="Flames" parent="Props/Campfire" instance=ExtResource("19_fire")]
+
 [node name="FireLight" type="OmniLight3D" parent="Props/Campfire"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
 light_color = Color(1, 0.55, 0.25, 1)
@@ -79,6 +128,15 @@ light_color = Color(1, 0.8, 0.55, 1)
 light_energy = 1.0
 omni_range = 5.0
 shadow_enabled = true
+
+[node name="PitchLantern" parent="Props" instance=ExtResource("12_lantern")]
+position = Vector3(-3.05, 0, 1.65)
+
+[node name="PitchLight" type="OmniLight3D" parent="Props/PitchLantern"]
+position = Vector3(0, 0.38, 0)
+light_color = Color(1, 0.77, 0.45, 1)
+light_energy = 1.4
+omni_range = 6.0
 
 [node name="Mallet" type="RigidBody3D" parent="Props" groups=["grabbable"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.15, 2)

@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3 uid="uid://pitch_tent_scene"]
+[gd_scene format=3 uid="uid://pitch_tent_scene"]
 
 [ext_resource type="Script" path="res://scripts/tent.gd" id="1_tent"]
 [ext_resource type="Script" path="res://scripts/tent_network.gd" id="2_network"]
@@ -7,15 +7,16 @@
 [ext_resource type="PackedScene" path="res://assets/models/tent_peg.glb" id="5_tent_peg"]
 [ext_resource type="PackedScene" path="res://assets/models/tent_canopy.glb" id="6_tent_canopy"]
 
+[ext_resource type="Shader" path="res://assets/materials/canvas.gdshader" id="7_canvas"]
+[ext_resource type="Shader" path="res://assets/materials/clearing.gdshader" id="8_clearing"]
+
 [sub_resource type="PlaneMesh" id="PlaneMesh_cloth"]
 size = Vector2(4, 4)
 subdivide_width = 10
 subdivide_depth = 10
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cloth"]
-albedo_color = Color(0.95, 0.45, 0.18, 1)
-roughness = 0.85
-cull_mode = 2
+[sub_resource type="ShaderMaterial" id="Material_cloth"]
+shader = ExtResource("7_canvas")
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_pole"]
 top_radius = 0.04
@@ -48,17 +49,17 @@ height = 0.25
 size = Vector3(12, 6, 12)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
-size = Vector2(40, 40)
+size = Vector2(145, 145)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground"]
-albedo_color = Color(0.25, 0.38, 0.22, 1)
-roughness = 0.95
+[sub_resource type="ShaderMaterial" id="Material_ground"]
+shader = ExtResource("8_clearing")
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
 size = Vector3(40, 0.1, 40)
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
 sky_horizon_color = Color(0.66, 0.75, 0.85, 1)
+sky_curve = 0.32
 ground_horizon_color = Color(0.35, 0.4, 0.45, 1)
 
 [sub_resource type="Sky" id="Sky_sky"]
@@ -68,7 +69,14 @@ sky_material = SubResource("ProceduralSkyMaterial_sky")
 background_mode = 2
 sky = SubResource("Sky_sky")
 ambient_light_source = 3
-ambient_light_energy = 1.0
+ambient_light_energy = 1.17
+fog_enabled = true
+fog_mode = 1
+fog_density = 0.48
+fog_depth_curve = 1.4
+fog_depth_begin = 5.0
+fog_depth_end = 74.0
+fog_sky_affect = 0.0
 
 [node name="Tent" type="Node3D"]
 script = ExtResource("1_tent")
@@ -82,19 +90,20 @@ script = ExtResource("3_wind_audio")
 [node name="TentCloth" type="SoftBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
 mesh = SubResource("PlaneMesh_cloth")
-surface_material_override/0 = SubResource("StandardMaterial3D_cloth")
+surface_material_override/0 = SubResource("Material_cloth")
 
 [node name="CanopyVisual" parent="." instance=ExtResource("6_tent_canopy")]
 visible = false
 
 [node name="TentPole" type="RigidBody3D" parent="." groups=["grabbable"]]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0.12, 0)
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -1, 0.12, 0)
 mass = 1.0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="TentPole"]
 shape = SubResource("CylinderShape3D_pole")
 
 [node name="PoleModel" parent="TentPole" instance=ExtResource("4_tent_pole")]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0.07, 0, 0)
 
 [node name="PoleTop" type="Marker3D" parent="TentPole"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
@@ -170,7 +179,7 @@ shape = SubResource("BoxShape3D_ground")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
 mesh = SubResource("PlaneMesh_ground")
-surface_material_override/0 = SubResource("StandardMaterial3D_ground")
+surface_material_override/0 = SubResource("Material_ground")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.866, 0.25, -0.433, 0, 0.866, 0.5, 0.5, -0.433, 0.75, 20, 30, 15)
