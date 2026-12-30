@@ -1,0 +1,200 @@
+extends Node3D
+
+const SYNC_INTERVAL := 0.1
+const GRAB_DISTANCE := 2.5
+const PLAYER_ROOT_PATH := "/root/TentLab/Players"
+
+@onready var tent: Node3D = get_parent()
+@onready var cloth: SoftBody3D = tent.get_node("TentCloth")
+@onready var pole: RigidBody3D = tent.get_node("TentPole")
+@onready var pegs: Array[RigidBody3D] = [
+	tent.get_node("PegFL"),
+	tent.get_node("PegFR"),
+	tent.get_node("PegBL"),
+	tent.get_node("PegBR"),
+]
+@onready var wind_area: Area3D = tent.get_node("WindArea")
+@onready var wind_source: Marker3D = tent.get_node("WindArea/WindSource")
+
+var _sync_accumulator := 0.0
+var _client_markers: Array[Marker3D] = []
+var _remote_grabs := {}
+
+
+func _ready() -> void:
+	add_to_group("tent_network")
+	set_multiplayer_authority(1)
+
+	if not multiplayer.is_server():
+		_setup_client_proxy()
+
+
+func _physics_process(delta: float) -> void:
+	if multiplayer.is_server():
+		_update_remote_grabs()
+		_sync_accumulator += delta
+		if _sync_accumulator >= SYNC_INTERVAL:
+			_sync_accumulator = 0.0
+			_send_snapshot()
+
+
+func _setup_client_proxy() -> void:
+	for peg in pegs:
+		peg.freeze = true
+	pole.freeze = true
+
+	for index in range(cloth.point_count):
+		var marker := Marker3D.new()
+		marker.position = cloth.get_point_transform(index)
+		add_child(marker, true)
+		_client_markers.append(marker)
+		cloth.set_point_pinned(index, true, marker.get_path())
+
+
+func _send_snapshot() -> void:
+	var cloth_points := PackedVector3Array()
+	for index in range(cloth.point_count):
+		cloth_points.append(cloth.get_point_transform(index))
+
+	var body_transforms: Array = [
+		pole.global_transform,
+		pegs[0].global_transform,
+		pegs[1].global_transform,
+		pegs[2].global_transform,
+		pegs[3].global_transform,
+	]
+
+	_apply_tent_snapshot.rpc(cloth_points, body_transforms, wind_area.wind_force_magnitude, wind_source.rotation.y)
+
+
+func _update_remote_grabs() -> void:
+	for peer_id in _remote_grabs.keys():
+		var state: Dictionary = _remote_grabs[peer_id]
+		var anchor: StaticBody3D = state["anchor"]
+		var player := _get_remote_player(peer_id)
+		if player == null:
+			continue
+		var forward := -player.global_transform.basis.z
+		anchor.global_position = player.global_position + forward * GRAB_DISTANCE
+
+
+func _get_remote_player(peer_id: int) -> Node3D:
+	var players_root := get_node_or_null(PLAYER_ROOT_PATH)
+	if players_root == null:
+		return null
+	return players_root.get_node_or_null(str(peer_id))
+
+
+@rpc("authority", "unreliable")
+func _apply_tent_snapshot(
+	cloth_points: PackedVector3Array,
+	body_transforms: Array,
+	wind_strength: float,
+	wind_direction: float
+) -> void:
+	if multiplayer.is_server():
+		return
+
+	for index in range(_client_markers.size()):
+		if index < cloth_points.size():
+			_client_markers[index].position = cloth_points[index]
+
+	pole.global_transform = body_transforms[0]
+	for index in range(pegs.size()):
+		pegs[index].global_transform = body_transforms[index + 1]
+
+	wind_area.wind_force_magnitude = wind_strength
+	wind_source.rotation.y = wind_direction
+
+
+@rpc("any_peer", "reliable")
+func request_grab_soft_body(soft_body_path: NodePath, point_index: int, peer_id: int) -> void:
+	if not multiplayer.is_server():
+		return
+	if _remote_grabs.has(peer_id):
+		_release_remote_grab(peer_id)
+
+	var soft_body := get_node(soft_body_path) as SoftBody3D
+	if soft_body == null or point_index < 0 or point_index >= soft_body.point_count:
+		return
+
+	var player := _get_remote_player(peer_id)
+	if player == null:
+		return
+
+	var anchor := StaticBody3D.new()
+	var forward := -player.global_transform.basis.z
+	anchor.global_position = player.global_position + forward * GRAB_DISTANCE
+	add_child(anchor, true)
+
+	soft_body.set_point_pinned(point_index, true, anchor.get_path())
+	_remote_grabs[peer_id] = {
+		"type": "soft_body",
+		"soft_body": soft_body,
+		"point_index": point_index,
+		"anchor": anchor,
+	}
+
+
+@rpc("any_peer", "reliable")
+func request_grab_rigid_body(rigid_body_path: NodePath, peer_id: int) -> void:
+	if not multiplayer.is_server():
+		return
+	if _remote_grabs.has(peer_id):
+		_release_remote_grab(peer_id)
+
+	var rigid_body := get_node(rigid_body_path) as RigidBody3D
+	if rigid_body == null:
+		return
+
+	var player := _get_remote_player(peer_id)
+	if player == null:
+		return
+
+	var anchor := StaticBody3D.new()
+	var forward := -player.global_transform.basis.z
+	anchor.global_position = player.global_position + forward * GRAB_DISTANCE
+	add_child(anchor, true)
+
+	var joint := PinJoint3D.new()
+	joint.node_a = anchor.get_path()
+	joint.node_b = rigid_body.get_path()
+	joint.global_position = anchor.global_position
+	add_child(joint, true)
+
+	_remote_grabs[peer_id] = {
+		"type": "rigid_body",
+		"rigid_body": rigid_body,
+		"anchor": anchor,
+		"joint": joint,
+	}
+
+
+@rpc("any_peer", "reliable")
+func request_release() -> void:
+	if not multiplayer.is_server():
+		return
+
+	var peer_id := multiplayer.get_remote_sender_id()
+	if not _remote_grabs.has(peer_id):
+		return
+	_release_remote_grab(peer_id)
+
+
+func _release_remote_grab(peer_id: int) -> void:
+	if not _remote_grabs.has(peer_id):
+		return
+
+	var state: Dictionary = _remote_grabs[peer_id]
+	var anchor: StaticBody3D = state["anchor"]
+
+	if state["type"] == "soft_body":
+		var soft_body: SoftBody3D = state["soft_body"]
+		var point_index: int = state["point_index"]
+		soft_body.set_point_pinned(point_index, false)
+	elif state["type"] == "rigid_body":
+		var joint: PinJoint3D = state["joint"]
+		joint.queue_free()
+
+	anchor.queue_free()
+	_remote_grabs.erase(peer_id)

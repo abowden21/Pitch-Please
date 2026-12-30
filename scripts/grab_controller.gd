@@ -11,15 +11,22 @@ const SCROLL_STEP := 0.25
 @onready var camera: Camera3D = get_node(camera_path)
 @onready var hand_anchor: StaticBody3D = $HandAnchor
 
+var _tent_network: Node3D
 var _grabbed_soft_body: SoftBody3D = null
 var _grabbed_point_index := -1
 var _grabbed_rigid_body: RigidBody3D = null
 var _active_joint: PinJoint3D = null
 var _grab_distance := DEFAULT_GRAB_DISTANCE
+var _remote_grab_active := false
 
 
 func _ready() -> void:
+	call_deferred("_setup_tent_network")
 	hand_anchor.global_position = camera.global_position + camera.global_transform.basis.z * _grab_distance
+
+
+func _setup_tent_network() -> void:
+	_tent_network = get_tree().get_first_node_in_group("tent_network")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -61,6 +68,11 @@ func _try_grab() -> void:
 
 
 func _release_grab() -> void:
+	if _remote_grab_active and _tent_network:
+		_tent_network.request_release.rpc_id(1)
+		_remote_grab_active = false
+		return
+
 	if _grabbed_soft_body and _grabbed_point_index >= 0:
 		_grabbed_soft_body.set_point_pinned(_grabbed_point_index, false)
 		_grabbed_soft_body = null
@@ -77,25 +89,28 @@ func _release_grab() -> void:
 
 func _grab_soft_body(soft_body: SoftBody3D, hit_position: Vector3) -> void:
 	var local_hit := soft_body.global_transform.affine_inverse() * hit_position
-	var closest_index := -1
-	var closest_distance := INF
+	var point_index := _find_closest_soft_body_point(soft_body, local_hit)
+	if point_index < 0:
+		return
 
-	for i in range(soft_body.point_count):
-		var point_position: Vector3 = soft_body.get_point_transform(i)
-		var distance := point_position.distance_to(local_hit)
-		if distance < closest_distance:
-			closest_distance = distance
-			closest_index = i
-
-	if closest_index < 0:
+	if not multiplayer.is_server():
+		if _tent_network:
+			_tent_network.request_grab_soft_body.rpc_id(1, soft_body.get_path(), point_index, multiplayer.get_unique_id())
+			_remote_grab_active = true
 		return
 
 	_grabbed_soft_body = soft_body
-	_grabbed_point_index = closest_index
-	soft_body.set_point_pinned(closest_index, true, hand_anchor.get_path())
+	_grabbed_point_index = point_index
+	soft_body.set_point_pinned(point_index, true, hand_anchor.get_path())
 
 
 func _grab_rigid_body(rigid_body: RigidBody3D, hit_position: Vector3) -> void:
+	if not multiplayer.is_server():
+		if _tent_network:
+			_tent_network.request_grab_rigid_body.rpc_id(1, rigid_body.get_path(), multiplayer.get_unique_id())
+			_remote_grab_active = true
+		return
+
 	_grabbed_rigid_body = rigid_body
 	rigid_body.linear_damp = 2.0
 
@@ -107,3 +122,17 @@ func _grab_rigid_body(rigid_body: RigidBody3D, hit_position: Vector3) -> void:
 	joint.global_position = hit_position
 	add_child(joint)
 	_active_joint = joint
+
+
+func _find_closest_soft_body_point(soft_body: SoftBody3D, local_position: Vector3) -> int:
+	var closest_index := -1
+	var closest_distance := INF
+
+	for index in range(soft_body.point_count):
+		var point_position: Vector3 = soft_body.get_point_transform(index)
+		var distance := point_position.distance_to(local_position)
+		if distance < closest_distance:
+			closest_distance = distance
+			closest_index = index
+
+	return closest_index

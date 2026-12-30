@@ -45,6 +45,10 @@ func _on_peer_disconnected(peer_id: int) -> void:
 	if player:
 		player.queue_free()
 
+	var tent_network := get_tree().get_first_node_in_group("tent_network")
+	if tent_network:
+		tent_network._release_remote_grab(peer_id)
+
 
 func _spawn_player(peer_id: int) -> void:
 	if players.has_node(str(peer_id)):
