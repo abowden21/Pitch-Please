@@ -14,6 +14,13 @@ A 1–4 player co-op camping game about pitching one shared physical tent and ke
 - Storm phase director
 - Weather HUD
 - Results screen and replay flow
+- Original stylized camper rig with locomotion animations and cosmetic color variants
+- Original tent hardware, campsite props, trees, rocks, campfire, backpack, lantern, and mallet
+
+## Art notes
+
+- The detailed `tent_canopy.glb` is staged as a hidden visual overlay.
+- It is not yet driven by the soft-body cloth solver, so the physics cloth remains the visible tent surface in this build.
 
 ## Controls
 
