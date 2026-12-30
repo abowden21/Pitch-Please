@@ -1,0 +1,76 @@
+[gd_scene load_steps=3 format=3 uid="uid://pitch_help_overlay_scene"]
+
+[ext_resource type="Script" path="res://scripts/help_overlay.gd" id="1_help"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_help"]
+bg_color = Color(0.08, 0.1, 0.14, 0.94)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+content_margin_left = 24.0
+content_margin_top = 20.0
+content_margin_right = 24.0
+content_margin_bottom = 20.0
+
+[node name="HelpOverlay" type="CanvasLayer"]
+script = ExtResource("1_help")
+
+[node name="Control" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+
+[node name="Panel" type="Control" parent="Control"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -220.0
+offset_top = -170.0
+offset_right = 220.0
+offset_bottom = 170.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="Control/Panel"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_help")
+
+[node name="VBox" type="VBoxContainer" parent="Control/Panel/PanelContainer"]
+alignment = 1
+
+[node name="Title" type="Label" parent="Control/Panel/PanelContainer/VBox"]
+text = "How to Play"
+horizontal_alignment = 1
+
+[node name="Objective" type="Label" parent="Control/Panel/PanelContainer/VBox"]
+text = "Pitch the tent before the storm arrives, then keep it standing."
+autowrap_mode = 3
+horizontal_alignment = 1
+
+[node name="Controls" type="Label" parent="Control/Panel/PanelContainer/VBox"]
+text = "WASD: move
+Mouse: look
+Space: jump
+Left click: grab / release
+Scroll: reach closer or further
+Shift: sprint"
+autowrap_mode = 3
+horizontal_alignment = 1
+
+[node name="Tips" type="Label" parent="Control/Panel/PanelContainer/VBox"]
+text = "Grab the fabric, lift the pole, and pull the corners toward the pegs."
+autowrap_mode = 3
+horizontal_alignment = 1
+
+[node name="CloseButton" type="Button" parent="Control/Panel/PanelContainer/VBox"]
+text = "Close"

@@ -1,0 +1,99 @@
+extends Node3D
+
+signal step_changed(step_index: int)
+signal setup_completed
+
+const STEP_NAMES := [
+	"Lift the tent fabric",
+	"Raise the center pole",
+	"Hook the front corners",
+	"Hook the back corners",
+	"Survive the storm",
+]
+
+const STEP_INSTRUCTIONS := [
+	"Grab the orange fabric and lift it off the ground.",
+	"Grab the pole and stand it upright in the middle.",
+	"Pull two cloth corners onto their pegs.",
+	"Pull the remaining two corners onto their pegs.",
+	"Hold the tent together until the storm passes.",
+]
+
+@export var tent_path: NodePath = "../Tent"
+@export var players_path: NodePath = "../Players"
+@export var storm_director_path: NodePath = "../StormDirector"
+
+@onready var tent: Node3D = get_node(tent_path)
+@onready var players: Node3D = get_node(players_path)
+@onready var storm_director: Node3D = get_node(storm_director_path)
+
+var current_step := 0
+var completed_steps: Array[bool] = [false, false, false, false, false]
+
+
+func _ready() -> void:
+	add_to_group("setup_manager")
+
+
+func _physics_process(_delta: float) -> void:
+	if current_step >= STEP_NAMES.size():
+		return
+
+	if _is_step_complete(current_step):
+		completed_steps[current_step] = true
+		current_step += 1
+		if current_step >= STEP_NAMES.size():
+			setup_completed.emit()
+		else:
+			step_changed.emit(current_step)
+
+
+func get_current_step_name() -> String:
+	if current_step >= STEP_NAMES.size():
+		return "Camp secured"
+	return STEP_NAMES[current_step]
+
+
+func get_current_instruction() -> String:
+	if current_step >= STEP_INSTRUCTIONS.size():
+		return "The tent is ready."
+	return STEP_INSTRUCTIONS[current_step]
+
+
+func get_completed_step_count() -> int:
+	var count := 0
+	for complete in completed_steps:
+		if complete:
+			count += 1
+	return count
+
+
+func is_setup_complete() -> bool:
+	return current_step >= STEP_NAMES.size()
+
+
+func _is_step_complete(step_index: int) -> bool:
+	match step_index:
+		0:
+			return _has_any_player_grabbed_cloth()
+		1:
+			return tent.is_tent_raised()
+		2:
+			return tent.get_pinned_corner_count() >= 2
+		3:
+			return tent.get_pinned_corner_count() >= 4
+		4:
+			return storm_director.current_phase == storm_director.Phase.STORM
+	return false
+
+
+func _has_any_player_grabbed_cloth() -> bool:
+	for player in players.get_children():
+		var grab_controller := player.get_node_or_null("Camera3D/GrabController") as Node3D
+		if grab_controller == null:
+			continue
+		if grab_controller.get("_grabbed_soft_body") != null:
+			return true
+		if grab_controller.get("_remote_grab_active") == true:
+			return true
+	return false

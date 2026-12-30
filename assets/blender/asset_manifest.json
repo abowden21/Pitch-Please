@@ -26,6 +26,16 @@
     "triangles": 1060,
     "vertices": 598
   },
+  "first_person_arms": {
+    "animations": [
+      "idle",
+      "grab",
+      "hammer"
+    ],
+    "mesh_objects": 2,
+    "triangles": 5600,
+    "vertices": 2940
+  },
   "lantern": {
     "animations": [],
     "mesh_objects": 19,

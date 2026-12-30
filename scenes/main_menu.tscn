@@ -1,6 +1,7 @@
-[gd_scene load_steps=3 format=3 uid="uid://pitch_main_menu_scene"]
+[gd_scene load_steps=4 format=3 uid="uid://pitch_main_menu_scene"]
 
 [ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_menu"]
+[ext_resource type="PackedScene" path="res://scenes/help_overlay.tscn" id="2_help"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 bg_color = Color(0.08, 0.1, 0.14, 0.9)
@@ -61,6 +62,11 @@ text = "Start Game"
 [node name="SoloButton" type="Button" parent="Panel/VBox"]
 text = "Solo Play"
 
+[node name="HelpButton" type="Button" parent="Panel/VBox"]
+text = "How to Play"
+
 [node name="LeaveButton" type="Button" parent="Panel/VBox"]
 disabled = true
 text = "Leave Lobby"
+
+[node name="HelpOverlay" parent="." instance=ExtResource("2_help")]

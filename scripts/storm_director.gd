@@ -35,6 +35,12 @@ const WIND_RANGES := {
 	Phase.RESULTS: Vector2(0.5, 1.0),
 }
 
+const LEVEL_WIND_SCALES := [
+	0.75,
+	1.0,
+	1.35,
+]
+
 @export var tent_path: NodePath = "../Tent"
 
 @onready var tent: Node3D = get_node(tent_path)
@@ -100,9 +106,10 @@ func _check_phase_transition() -> void:
 
 func _update_wind(delta: float) -> void:
 	var wind_range: Vector2 = WIND_RANGES[current_phase]
+	var level_scale: float = LEVEL_WIND_SCALES[GameState.current_level]
 	var gust: float = max(0.0, sin(_wind_time * TAU * 0.14))
 	var noise: float = randf() * 0.3
-	_target_wind_strength = lerpf(wind_range.x, wind_range.y, gust) + noise
+	_target_wind_strength = lerpf(wind_range.x, wind_range.y, gust) * level_scale + noise
 
 	_current_wind_strength = lerpf(
 		_current_wind_strength,

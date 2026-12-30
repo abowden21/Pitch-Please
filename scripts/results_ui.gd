@@ -4,6 +4,7 @@ const LOBBY_SCENE_PATH := "res://scenes/main_menu.tscn"
 const GAME_SCENE_PATH := "res://scenes/tent_lab.tscn"
 
 @onready var panel: Control = $Control/Panel
+@onready var level_label: Label = $Control/Panel/PanelContainer/VBox/LevelLabel
 @onready var score_label: Label = $Control/Panel/PanelContainer/VBox/ScoreLabel
 @onready var raised_label: Label = $Control/Panel/PanelContainer/VBox/RaisedLabel
 @onready var pegs_label: Label = $Control/Panel/PanelContainer/VBox/PegsLabel
@@ -38,6 +39,7 @@ func _on_storm_finished() -> void:
 	if _tent == null:
 		return
 
+	level_label.text = "Level %d: %s" % [GameState.current_level + 1, GameState.get_level_name()]
 	var score: Dictionary = _tent.get_tent_score()
 	score_label.text = "Score: %d" % int(score["score"])
 	raised_label.text = "Tent raised: %s" % ("Yes" if score["raised"] else "No")
@@ -50,7 +52,8 @@ func _on_storm_finished() -> void:
 func _on_play_again_pressed() -> void:
 	if not multiplayer.is_server():
 		return
-	restart_game.rpc()
+	GameState.advance_level()
+	restart_game.rpc(GameState.current_level)
 
 
 func _on_lobby_pressed() -> void:
@@ -60,7 +63,8 @@ func _on_lobby_pressed() -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func restart_game() -> void:
+func restart_game(level_index: int) -> void:
+	GameState.current_level = level_index
 	get_tree().paused = false
 	get_tree().change_scene_to_file(GAME_SCENE_PATH)
 

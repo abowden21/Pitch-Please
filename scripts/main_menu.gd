@@ -7,7 +7,9 @@ const GAME_SCENE_PATH := "res://scenes/tent_lab.tscn"
 @onready var invite_button: Button = $Panel/VBox/InviteButton
 @onready var start_button: Button = $Panel/VBox/StartButton
 @onready var solo_button: Button = $Panel/VBox/SoloButton
+@onready var help_button: Button = $Panel/VBox/HelpButton
 @onready var leave_button: Button = $Panel/VBox/LeaveButton
+@onready var help_overlay: CanvasLayer = $HelpOverlay
 
 
 func _ready() -> void:
@@ -16,8 +18,10 @@ func _ready() -> void:
 	invite_button.pressed.connect(_on_invite_pressed)
 	start_button.pressed.connect(_on_start_pressed)
 	solo_button.pressed.connect(_on_solo_pressed)
+	help_button.pressed.connect(_on_help_pressed)
 	leave_button.pressed.connect(_on_leave_pressed)
 	_update_ui("Steam initializing...")
+	help_overlay.show_help()
 
 
 func _on_lobby_status_changed(status: String) -> void:
@@ -39,7 +43,12 @@ func _on_start_pressed() -> void:
 
 
 func _on_solo_pressed() -> void:
+	GameState.reset_levels()
 	get_tree().change_scene_to_file(GAME_SCENE_PATH)
+
+
+func _on_help_pressed() -> void:
+	help_overlay.show_help()
 
 
 func _on_leave_pressed() -> void:
@@ -48,6 +57,7 @@ func _on_leave_pressed() -> void:
 
 @rpc("authority", "call_local", "reliable")
 func start_game(game_scene_path: String) -> void:
+	GameState.reset_levels()
 	get_tree().change_scene_to_file(game_scene_path)
 
 

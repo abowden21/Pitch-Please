@@ -49,10 +49,23 @@ func _setup_cloth() -> void:
 		_initial_cloth_points.append(cloth.get_point_transform(index))
 
 	_pin_marker_to_cloth("TentPole/PoleTop")
-	_pin_marker_to_cloth("PegFL/Anchor")
-	_pin_marker_to_cloth("PegFR/Anchor")
-	_pin_marker_to_cloth("PegBL/Anchor")
-	_pin_marker_to_cloth("PegBR/Anchor")
+	_assign_corner_to_marker("PegFL/Anchor")
+	_assign_corner_to_marker("PegFR/Anchor")
+	_assign_corner_to_marker("PegBL/Anchor")
+	_assign_corner_to_marker("PegBR/Anchor")
+
+
+func _assign_corner_to_marker(marker_path: NodePath) -> void:
+	var marker := get_node(marker_path) as Node3D
+	if marker == null:
+		return
+
+	var local_marker_position := cloth.global_transform.affine_inverse() * marker.global_position
+	var point_index := _find_closest_cloth_point(local_marker_position)
+	if point_index < 0:
+		return
+
+	_cloth_point_assignments[point_index] = marker.get_path()
 
 
 func _pin_marker_to_cloth(marker_path: NodePath) -> void:
@@ -128,6 +141,17 @@ func attach_corner_to_nearest_peg(point_index: int) -> bool:
 	cloth.set_point_pinned(point_index, true, anchor.get_path())
 	_cloth_point_assignments[point_index] = anchor.get_path()
 	return true
+
+
+func get_pinned_corner_count() -> int:
+	var pinned_count := 0
+	for point_index in _cloth_point_assignments:
+		if cloth.is_point_pinned(point_index):
+			var marker_path: NodePath = _cloth_point_assignments[point_index]
+			var marker := get_node_or_null(marker_path) as Node3D
+			if marker and marker.name == "Anchor":
+				pinned_count += 1
+	return pinned_count
 
 
 func get_tent_score() -> Dictionary:

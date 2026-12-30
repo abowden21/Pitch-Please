@@ -20,8 +20,8 @@ script = ExtResource("1_hud")
 anchors_preset = 0
 offset_left = 20.0
 offset_top = 20.0
-offset_right = 260.0
-offset_bottom = 120.0
+offset_right = 320.0
+offset_bottom = 220.0
 
 [node name="Panel" type="PanelContainer" parent="Control"]
 anchors_preset = 15
@@ -33,8 +33,18 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
 
 [node name="VBox" type="VBoxContainer" parent="Control/Panel"]
 
+[node name="LevelLabel" type="Label" parent="Control/Panel/VBox"]
+text = "Level 1: Meadow Camp"
+
 [node name="PhaseLabel" type="Label" parent="Control/Panel/VBox"]
 text = "Set up camp"
+
+[node name="StepLabel" type="Label" parent="Control/Panel/VBox"]
+text = "Step 1/5: Lift the tent fabric"
+
+[node name="InstructionLabel" type="Label" parent="Control/Panel/VBox"]
+text = "Grab the orange fabric and lift it off the ground."
+autowrap_mode = 3
 
 [node name="TimerLabel" type="Label" parent="Control/Panel/VBox"]
 text = "Time left: 75"
