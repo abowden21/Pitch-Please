@@ -19,6 +19,7 @@ const SPAWN_POSITIONS := [
 func _ready() -> void:
 	_setup_players()
 	_apply_level_theme()
+	$StormDirector.phase_changed.connect(_on_weather_changed)
 	if not multiplayer.is_server():
 		multiplayer.server_disconnected.connect(_on_server_disconnected)
 		multiplayer.connection_failed.connect(_on_server_disconnected)
@@ -42,26 +43,40 @@ func _apply_level_theme() -> void:
 
 	match GameState.current_level:
 		0:
-			sun.light_color = Color(1.0, 0.88, 0.68)
-			sun.light_energy = 1.25
-			sky_material.sky_top_color = Color(0.36, 0.56, 0.86)
-			sky_material.sky_horizon_color = Color(0.92, 0.74, 0.49)
+			sun.light_color = Color("#fff0c9")
+			sun.light_energy = 1.18
+			sky_material.sky_top_color = Color("#0fa5e5")
+			sky_material.sky_horizon_color = Color("#9fe7fb")
 			sky_material.ground_horizon_color = Color(0.48, 0.44, 0.34)
 			_set_prop_visibility(true, true, false, false, true, true, true, false, false)
 		1:
-			sun.light_color = Color(1.0, 0.62, 0.38)
+			sun.light_color = Color("#ffb27a")
 			sun.light_energy = 0.95
-			sky_material.sky_top_color = Color(0.16, 0.22, 0.38)
-			sky_material.sky_horizon_color = Color(0.75, 0.40, 0.26)
+			sky_material.sky_top_color = Color("#7356a5")
+			sky_material.sky_horizon_color = Color("#ffaa68")
 			sky_material.ground_horizon_color = Color(0.25, 0.21, 0.17)
 			_set_prop_visibility(true, true, true, true, true, true, true, false, false)
 		2:
-			sun.light_color = Color(0.52, 0.62, 0.88)
+			sun.light_color = Color("#90b9ff")
 			sun.light_energy = 0.55
-			sky_material.sky_top_color = Color(0.05, 0.07, 0.14)
-			sky_material.sky_horizon_color = Color(0.18, 0.22, 0.34)
+			sky_material.sky_top_color = Color("#182b56")
+			sky_material.sky_horizon_color = Color("#64669c")
 			sky_material.ground_horizon_color = Color(0.07, 0.09, 0.13)
 			_set_prop_visibility(true, true, false, false, true, true, true, true, true)
+
+	environment.fog_light_color = sky_material.sky_horizon_color.lerp(sky_material.sky_top_color, 0.55)
+
+
+func _on_weather_changed(_phase_name: String) -> void:
+	var director := $StormDirector
+	$Rain.emitting = director.current_phase == director.Phase.STORM
+	$Rain.visible = $Rain.emitting
+	if $Rain.emitting:
+		var sun: DirectionalLight3D = tent.get_node("Sun")
+		var sky: ProceduralSkyMaterial = tent.get_node("WorldEnvironment").environment.sky.sky_material
+		var transition := create_tween().set_parallel()
+		transition.tween_property(sun, "light_energy", sun.light_energy * 0.66, 2.5)
+		transition.tween_property(sky, "sky_top_color", sky.sky_top_color.darkened(0.42), 2.5)
 
 
 func _on_server_disconnected() -> void:

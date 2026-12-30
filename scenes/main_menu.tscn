@@ -1,18 +1,14 @@
-[gd_scene load_steps=4 format=3 uid="uid://pitch_main_menu_scene"]
+[gd_scene format=3 uid="uid://pitch_main_menu_scene"]
 
 [ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_menu"]
 [ext_resource type="PackedScene" path="res://scenes/help_overlay.tscn" id="2_help"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.08, 0.1, 0.14, 0.9)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-content_margin_left = 24.0
-content_margin_top = 20.0
-content_margin_right = 24.0
-content_margin_bottom = 20.0
+[ext_resource type="Theme" path="res://assets/ui/camp_theme.tres" id="3_theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/campsite.png" id="4_background"]
+[ext_resource type="Texture2D" path="res://assets/ui/wordmark.svg" id="5_logo"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/solo.svg" id="6_tent"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/lobby.svg" id="7_lobby"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/guide.svg" id="8_guide"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/leave.svg" id="9_leave"]
 
 [node name="MainMenu" type="Control"]
 anchors_preset = 15
@@ -20,53 +16,90 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("3_theme")
 script = ExtResource("1_menu")
 
-[node name="Panel" type="PanelContainer" parent="."]
-unique_name_in_owner = true
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -160.0
-offset_top = -140.0
-offset_right = 160.0
-offset_bottom = 140.0
+[node name="Artwork" type="TextureRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("4_background")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Panel" type="CenterContainer" parent="."]
+anchor_left = 0.207
+anchor_right = 0.207
+anchor_bottom = 1.0
+offset_left = -310.0
+offset_right = 310.0
 grow_horizontal = 2
-grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
 [node name="VBox" type="VBoxContainer" parent="Panel"]
-alignment = 1
+theme_override_constants/separation = 18
 
-[node name="Title" type="Label" parent="Panel/VBox"]
-text = "Pitch Please"
-horizontal_alignment = 1
+[node name="Title" type="TextureRect" parent="Panel/VBox"]
+custom_minimum_size = Vector2(580, 319)
+texture = ExtResource("5_logo")
+expand_mode = 1
+stretch_mode = 5
+accessibility_name = "Pitch Please"
 
-[node name="StatusLabel" type="Label" parent="Panel/VBox"]
-text = "Steam initializing..."
-horizontal_alignment = 1
-
-[node name="HostButton" type="Button" parent="Panel/VBox"]
-text = "Host Lobby"
-
-[node name="InviteButton" type="Button" parent="Panel/VBox"]
-disabled = true
-text = "Invite Friends"
-
-[node name="StartButton" type="Button" parent="Panel/VBox"]
-disabled = true
-text = "Start Game"
+[node name="Spacer" type="Control" parent="Panel/VBox"]
+custom_minimum_size = Vector2(0, 18)
+mouse_filter = 2
 
 [node name="SoloButton" type="Button" parent="Panel/VBox"]
+custom_minimum_size = Vector2(428, 80)
+size_flags_horizontal = 4
+theme_type_variation = &"PrimaryButton"
 text = "Solo Play"
+icon = ExtResource("6_tent")
+
+[node name="StartButton" type="Button" parent="Panel/VBox"]
+visible = false
+custom_minimum_size = Vector2(428, 80)
+size_flags_horizontal = 4
+theme_type_variation = &"PrimaryButton"
+text = "Start Game"
+icon = ExtResource("6_tent")
+
+[node name="HostButton" type="Button" parent="Panel/VBox"]
+custom_minimum_size = Vector2(428, 80)
+size_flags_horizontal = 4
+text = "Host Lobby"
+icon = ExtResource("7_lobby")
+
+[node name="InviteButton" type="Button" parent="Panel/VBox"]
+visible = false
+custom_minimum_size = Vector2(428, 80)
+size_flags_horizontal = 4
+text = "Invite Friends"
+icon = ExtResource("7_lobby")
 
 [node name="HelpButton" type="Button" parent="Panel/VBox"]
+custom_minimum_size = Vector2(428, 80)
+size_flags_horizontal = 4
 text = "How to Play"
+icon = ExtResource("8_guide")
 
 [node name="LeaveButton" type="Button" parent="Panel/VBox"]
-disabled = true
+visible = false
+custom_minimum_size = Vector2(428, 80)
+size_flags_horizontal = 4
 text = "Leave Lobby"
+icon = ExtResource("9_leave")
+
+[node name="StatusLabel" type="Label" parent="Panel/VBox"]
+custom_minimum_size = Vector2(550, 60)
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.83, 0.91, 0.85, 1)
+theme_override_colors/font_shadow_color = Color(0.02, 0.1, 0.1, 1)
+theme_override_font_sizes/font_size = 22
+text = "Solo ready"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="HelpOverlay" parent="." instance=ExtResource("2_help")]

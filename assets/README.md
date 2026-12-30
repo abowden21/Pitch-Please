@@ -1,6 +1,6 @@
 # Pitch Please asset kit
 
-Original stylized camping artwork created for **Pitch Please**. The kit uses chunky silhouettes, restrained low-poly detail, warm flat colors, and simple PBR materials. It contains no third-party meshes or image textures and has no external texture dependencies.
+Original stylized camping artwork created for **Pitch Please**. The kit uses chunky silhouettes, flat colors and faceted geometry. The game loads its models, art and fonts from the project. Godot can import everything offline without Blender.
 
 ## Files and polycounts
 
@@ -16,9 +16,26 @@ Counts are evaluated Blender triangles / source vertices before glTF splits vert
 | `tent_canopy.glb` | 9,869 | 5,409 | 2.2 × 2.4 m visual ridge tent with subtly rippled fabric, closed door, zipper, panel seams, modeled stitch dashes, reinforced corners, metal grommets, tie-outs, and ridge vents. |
 | `pine_tree.glb` | 820 | 450 | Four-tier irregular pine silhouette, faceted needle color planes, exposed roots, bare branches, and tapered trunk. Scale uniformly for size variation. |
 | `rock.glb` | 80 | 42 | Efficient asymmetric granite boulder with a flattened base and sparse moss-colored faces. |
-| `campfire.glb` | 1,060 | 598 | Eleven-stone fire ring, ash bed, charcoal, and three crossed logs with cut ends. No fire VFX. |
+| `campfire.glb` | 1,060 | 598 | Eleven-stone fire ring, ash bed, charcoal, and three crossed logs with cut ends. The separate firelight scene animates the flames. |
 | `backpack.glb` | 2,929 | 1,517 | Hiking pack with bedroll, padded shoulder straps, hip belt, side and front pockets, compression straps, buckles, zippers, and carry handle. |
 | `lantern.glb` | 1,844 | 952 | Classic teal lantern with warm emissive chimney, protective cage, top vent, adjustment knob, and arched carry handle. |
+
+## Campsite additions
+
+The new props each use one static mesh. The Blender source and exported GLB share the names below. Triangle counts are from the exported meshes.
+
+| Model | Triangles | Where it appears |
+| --- | ---: | --- |
+| `camp_chair.glb` | 1,042 | Teal folding chair with rust trim facing the fire. |
+| `cooler.glb` | 1,576 | Orange cooler with two mugs and a thermos by the chair. |
+| `firewood.glb` | 3,428 | Bundled logs and chopping stump near the lantern. |
+| `alpine_shrub.glb` | 940 | Flowering bushes around the edge of the clearing. |
+| `toadstools.glb` | 568 | Small clusters of red and orange mushrooms among broad leaves. |
+
+- `scenes/tent_lab.tscn` places the gear, lights, rain and `scenes/firelight.tscn` particles. Only the storm phase triggers rain.
+- `scenes/meadow.tscn` builds the surrounding ridges, bluffs, clouds and vegetation with a fixed seed. Repeated mesh parts use Godot MultiMeshes. The distant terrain is scenery beyond the original 40 m square play area.
+- `assets/materials/clearing.gdshader` colors the ground. `canvas.gdshader` draws seam lines, binding and corner patches in the existing cloth UVs.
+- `assets/ui/` contains the menu illustration, hand-lettered SVG title, PNG splash, icons and shared theme. The illustration was generated for this project with OpenAI image generation. The [Nunito font](https://github.com/googlefonts/nunito) ships with its [SIL Open Font License](ui/fonts/OFL.txt).
 
 ## Camper animation clips
 
@@ -56,10 +73,16 @@ The right mitten includes a matching held mallet in the separate `held_tent_mall
 
 ## Rebuilding
 
-`assets/blender/build_assets.py` is the reproducible procedural source for the complete kit. `asset_manifest.json` records evaluated counts and animation names. The script uses only Blender's built-in Python API:
+`assets/blender/build_assets.py` builds the original props and camper. The first-person arms have a separate `build_first_person_arms.py` generator. `asset_manifest.json` records evaluated counts and animation names. The script uses only Blender's built-in Python API:
 
 ```sh
 .tools/blender/Contents/MacOS/Blender -b --factory-startup --python assets/blender/build_assets.py
+```
+
+For the five campsite additions, run the separate generator from the project root with Blender 4.5 or later. It writes the editable files to `assets/blender/` and the matching runtime models to `assets/models/`.
+
+```sh
+blender -b --factory-startup --python assets/blender/build_camp_props.py
 ```
 
 Presentation cameras and lights are included in the `.blend` files for convenient previewing but are excluded from GLB export.

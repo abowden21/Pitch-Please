@@ -863,8 +863,16 @@ def main():
     make_campfire(p)
     make_backpack(p)
     make_lantern(p)
-    with open(os.path.join(BLEND_DIR,'asset_manifest.json'),'w') as f:
-        json.dump(MANIFEST,f,indent=2,sort_keys=True)
+    # The arms and campsite props have independent generators.
+    path = os.path.join(BLEND_DIR, 'asset_manifest.json')
+    manifest = {}
+    if os.path.isfile(path):
+        with open(path) as f:
+            manifest = json.load(f)
+    manifest.update(MANIFEST)
+    with open(path, 'w') as f:
+        json.dump(manifest, f, indent=2, sort_keys=True)
+        f.write('\n')
     print('ALL_ASSETS_COMPLETE',flush=True)
 
 

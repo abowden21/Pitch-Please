@@ -1,77 +1,203 @@
-[gd_scene load_steps=3 format=3 uid="uid://pitch_help_overlay_scene"]
+[gd_scene format=3 uid="uid://pitch_help_overlay_scene"]
 
-[ext_resource type="Script" path="res://scripts/help_overlay.gd" id="1_help"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_help"]
-bg_color = Color(0.08, 0.1, 0.14, 0.94)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-content_margin_left = 24.0
-content_margin_top = 20.0
-content_margin_right = 24.0
-content_margin_bottom = 20.0
+[ext_resource type="Script" path="res://scripts/help_overlay.gd" id="1_script"]
+[ext_resource type="Theme" path="res://assets/ui/camp_theme.tres" id="2_theme"]
+[ext_resource type="Texture2D" path="res://icon.svg" id="3_badge"]
 
 [node name="HelpOverlay" type="CanvasLayer"]
+layer = 5
 visible = false
-script = ExtResource("1_help")
+script = ExtResource("1_script")
 
-[node name="Control" type="Control" parent="."]
+[node name="Control" type="ColorRect" parent="."]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 1
+theme = ExtResource("2_theme")
+color = Color(0.015, 0.06, 0.085, 0.72)
 
-[node name="Panel" type="Control" parent="Control"]
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -220.0
-offset_top = -170.0
-offset_right = 220.0
-offset_bottom = 170.0
+[node name="Panel" type="CenterContainer" parent="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
 [node name="PanelContainer" type="PanelContainer" parent="Control/Panel"]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_help")
+custom_minimum_size = Vector2(1020, 784)
 
 [node name="VBox" type="VBoxContainer" parent="Control/Panel/PanelContainer"]
+theme_override_constants/separation = 16
 alignment = 1
 
+[node name="Badge" type="TextureRect" parent="Control/Panel/PanelContainer/VBox"]
+custom_minimum_size = Vector2(96, 96)
+texture = ExtResource("3_badge")
+expand_mode = 1
+stretch_mode = 5
+
 [node name="Title" type="Label" parent="Control/Panel/PanelContainer/VBox"]
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 48
 text = "How to Play"
 horizontal_alignment = 1
 
 [node name="Objective" type="Label" parent="Control/Panel/PanelContainer/VBox"]
-text = "Pitch the tent before the storm arrives, then keep it standing."
-autowrap_mode = 3
+theme_override_colors/font_color = Color(0.557, 0.851, 0.745, 1)
+text = "Pitch the tent and keep it standing through the storm."
 horizontal_alignment = 1
 
-[node name="Controls" type="Label" parent="Control/Panel/PanelContainer/VBox"]
-text = "WASD: move
-Mouse: look
-Space: jump
-Left click: grab / release
-Scroll: reach closer or further
-Shift: sprint"
-autowrap_mode = 3
-horizontal_alignment = 1
+[node name="Instructions" type="HBoxContainer" parent="Control/Panel/PanelContainer/VBox"]
+custom_minimum_size = Vector2(0, 376)
+theme_override_constants/separation = 76
+alignment = 1
 
-[node name="Tips" type="Label" parent="Control/Panel/PanelContainer/VBox"]
-text = "Grab the fabric, lift the pole, and pull the corners toward the pegs."
-autowrap_mode = 3
-horizontal_alignment = 1
+[node name="Controls" type="VBoxContainer" parent="Control/Panel/PanelContainer/VBox/Instructions"]
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Heading" type="Label" parent="Control/Panel/PanelContainer/VBox/Instructions/Controls"]
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(1, 0.769, 0.337, 1)
+text = "Controls"
+horizontal_alignment = 0
+
+[node name="Grid" type="GridContainer" parent="Control/Panel/PanelContainer/VBox/Instructions/Controls"]
+theme_override_constants/h_separation = 22
+theme_override_constants/v_separation = 7
+columns = 2
+
+[node name="Key1" type="Label" parent="Control/Panel/PanelContainer/VBox/Instructions/Controls/Grid"]
+theme_override_colors/font_color = Color(0.557, 0.851, 0.745, 1)
+text = "WASD / Arrows"
+horizontal_alignment = 0
+
+[node name="Action1" type="Label" parent="Control/Panel/PanelContainer/VBox/Instructions/Controls/Grid"]
+text = "Move"
+horizontal_alignment = 0
+
+[node name="Key2" type="Label" parent="Control/Panel/PanelContainer/VBox/Instructions/Controls/Grid"]
+theme_override_colors/font_color = Color(0.557, 0.851, 0.745, 1)
+text = "Mouse"
+horizontal_alignment = 0
+
+[node name="Action2" type="Label" parent="Control/Panel/PanelContainer/VBox/Instructions/Controls/Grid"]
+text = "Look around"
+horizontal_alignment = 0
+
+[node name="Key3" type="Label" parent="Control/Panel/PanelContainer/VBox/Instructions/Controls/Grid"]
+theme_override_colors/font_color = Color(0.557, 0.851, 0.745, 1)
+text = "Shift"
+horizontal_alignment = 0
+
+[node name="Action3" type="Label" parent="Control/Panel/PanelContainer/VBox/Instructions/Controls/Grid"]
+text = "Sprint"
+horizontal_alignment = 0
+
+[node name="Key4" type="Label" parent="Control/Panel/PanelContainer/VBox/Instructions/Controls/Grid"]
+theme_override_colors/font_color = Color(0.557, 0.851, 0.745, 1)
+text = "Space"
+horizontal_alignment = 0
+
+[node name="Action4" type="Label" parent="Control/Panel/PanelContainer/VBox/Instructions/Controls/Grid"]
+text = "Jump"
+horizontal_alignment = 0
+
+[node name="Key5" type="Label" parent="Control/Panel/PanelContainer/VBox/Instructions/Controls/Grid"]
+theme_override_colors/font_color = Color(0.557, 0.851, 0.745, 1)
+text = "Hold left click"
+horizontal_alignment = 0
+
+[node name="Action5" type="Label" parent="Control/Panel/PanelContainer/VBox/Instructions/Controls/Grid"]
+text = "Grab and lift"
+horizontal_alignment = 0
+
+[node name="Key6" type="Label" parent="Control/Panel/PanelContainer/VBox/Instructions/Controls/Grid"]
+theme_override_colors/font_color = Color(0.557, 0.851, 0.745, 1)
+text = "Scroll wheel"
+horizontal_alignment = 0
+
+[node name="Action6" type="Label" parent="Control/Panel/PanelContainer/VBox/Instructions/Controls/Grid"]
+text = "Adjust reach"
+horizontal_alignment = 0
+
+[node name="Key7" type="Label" parent="Control/Panel/PanelContainer/VBox/Instructions/Controls/Grid"]
+theme_override_colors/font_color = Color(0.557, 0.851, 0.745, 1)
+text = "E"
+horizontal_alignment = 0
+
+[node name="Action7" type="Label" parent="Control/Panel/PanelContainer/VBox/Instructions/Controls/Grid"]
+text = "Swing mallet"
+horizontal_alignment = 0
+
+[node name="Setup" type="VBoxContainer" parent="Control/Panel/PanelContainer/VBox/Instructions"]
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Heading" type="Label" parent="Control/Panel/PanelContainer/VBox/Instructions/Setup"]
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(1, 0.769, 0.337, 1)
+text = "Tent setup"
+horizontal_alignment = 0
+
+[node name="Grid" type="GridContainer" parent="Control/Panel/PanelContainer/VBox/Instructions/Setup"]
+theme_override_constants/h_separation = 22
+theme_override_constants/v_separation = 24
+columns = 2
+
+[node name="Key1" type="Label" parent="Control/Panel/PanelContainer/VBox/Instructions/Setup/Grid"]
+theme_override_colors/font_color = Color(0.557, 0.851, 0.745, 1)
+text = "01"
+horizontal_alignment = 0
+
+[node name="Action1" type="Label" parent="Control/Panel/PanelContainer/VBox/Instructions/Setup/Grid"]
+text = "Lift the orange fabric."
+horizontal_alignment = 0
+
+[node name="Key2" type="Label" parent="Control/Panel/PanelContainer/VBox/Instructions/Setup/Grid"]
+theme_override_colors/font_color = Color(0.557, 0.851, 0.745, 1)
+text = "02"
+horizontal_alignment = 0
+
+[node name="Action2" type="Label" parent="Control/Panel/PanelContainer/VBox/Instructions/Setup/Grid"]
+text = "Raise the center pole."
+horizontal_alignment = 0
+
+[node name="Key3" type="Label" parent="Control/Panel/PanelContainer/VBox/Instructions/Setup/Grid"]
+theme_override_colors/font_color = Color(0.557, 0.851, 0.745, 1)
+text = "03"
+horizontal_alignment = 0
+
+[node name="Action3" type="Label" parent="Control/Panel/PanelContainer/VBox/Instructions/Setup/Grid"]
+text = "Pull two corners to their pegs."
+horizontal_alignment = 0
+
+[node name="Key4" type="Label" parent="Control/Panel/PanelContainer/VBox/Instructions/Setup/Grid"]
+theme_override_colors/font_color = Color(0.557, 0.851, 0.745, 1)
+text = "04"
+horizontal_alignment = 0
+
+[node name="Action4" type="Label" parent="Control/Panel/PanelContainer/VBox/Instructions/Setup/Grid"]
+text = "Secure the other two corners."
+horizontal_alignment = 0
+
+[node name="Key5" type="Label" parent="Control/Panel/PanelContainer/VBox/Instructions/Setup/Grid"]
+theme_override_colors/font_color = Color(0.557, 0.851, 0.745, 1)
+text = "05"
+horizontal_alignment = 0
+
+[node name="Action5" type="Label" parent="Control/Panel/PanelContainer/VBox/Instructions/Setup/Grid"]
+text = "Hold on through the storm!"
+horizontal_alignment = 0
 
 [node name="CloseButton" type="Button" parent="Control/Panel/PanelContainer/VBox"]
-text = "Close"
+custom_minimum_size = Vector2(428, 76)
+size_flags_horizontal = 4
+theme_type_variation = &"PrimaryButton"
+focus_next = NodePath(".")
+focus_previous = NodePath(".")
+text = "Got it"

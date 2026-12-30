@@ -1,9 +1,21 @@
 {
+  "alpine_shrub": {
+    "animations": [],
+    "mesh_objects": 1,
+    "triangles": 940,
+    "vertices": 564
+  },
   "backpack": {
     "animations": [],
     "mesh_objects": 30,
     "triangles": 2929,
     "vertices": 1517
+  },
+  "camp_chair": {
+    "animations": [],
+    "mesh_objects": 1,
+    "triangles": 1042,
+    "vertices": 578
   },
   "camper": {
     "animations": [
@@ -25,6 +37,18 @@
     "mesh_objects": 34,
     "triangles": 1060,
     "vertices": 598
+  },
+  "cooler": {
+    "animations": [],
+    "mesh_objects": 1,
+    "triangles": 1576,
+    "vertices": 852
+  },
+  "firewood": {
+    "animations": [],
+    "mesh_objects": 1,
+    "triangles": 3428,
+    "vertices": 1814
   },
   "first_person_arms": {
     "animations": [
@@ -77,5 +101,11 @@
     "mesh_objects": 13,
     "triangles": 1384,
     "vertices": 718
+  },
+  "toadstools": {
+    "animations": [],
+    "mesh_objects": 1,
+    "triangles": 568,
+    "vertices": 336
   }
 }

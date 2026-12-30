@@ -3,7 +3,6 @@ extends CanvasLayer
 const LOBBY_SCENE_PATH := "res://scenes/main_menu.tscn"
 const GAME_SCENE_PATH := "res://scenes/tent_lab.tscn"
 
-@onready var panel: Control = $Control/Panel
 @onready var level_label: Label = $Control/Panel/PanelContainer/VBox/LevelLabel
 @onready var score_label: Label = $Control/Panel/PanelContainer/VBox/ScoreLabel
 @onready var raised_label: Label = $Control/Panel/PanelContainer/VBox/RaisedLabel
@@ -18,7 +17,7 @@ var _tent: Node3D
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	panel.visible = false
+	visible = false
 	play_again_button.pressed.connect(_on_play_again_pressed)
 	lobby_button.pressed.connect(_on_lobby_pressed)
 
@@ -39,13 +38,19 @@ func _on_storm_finished() -> void:
 	if _tent == null:
 		return
 
-	level_label.text = "Level %d: %s" % [GameState.current_level + 1, GameState.get_level_name()]
+	level_label.text = "Level %d · %s" % [GameState.current_level + 1, GameState.get_level_name()]
 	var score: Dictionary = _tent.get_tent_score()
-	score_label.text = "Score: %d" % int(score["score"])
+	score_label.text = "%d / 100" % int(score["score"])
 	raised_label.text = "Tent raised: %s" % ("Yes" if score["raised"] else "No")
 	pegs_label.text = "Anchored pegs: %d / 4" % score["anchored_peg_count"]
 	fabric_label.text = "Fabric integrity: %d%%" % int(score["fabric_integrity"] * 100.0)
-	panel.visible = true
+	visible = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if multiplayer.is_server():
+		play_again_button.text = "Next Camp" if GameState.current_level + 1 < GameState.LEVEL_COUNT else "Play Again"
+		play_again_button.grab_focus()
+	else:
+		play_again_button.text = "Waiting for host"
 	get_tree().paused = true
 
 
