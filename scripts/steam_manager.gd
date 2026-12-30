@@ -11,14 +11,16 @@ var lobby_id: int = 0
 var is_host := false
 var steam_id: int = 0
 var steam_enabled := false
+var _steam_initialized := false
+var _steam_signals_connected := false
 var _created_lobby_id := 0
 var _pending_lobby := false
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_initialize_steam()
-	_connect_steam_signals()
+	# Solo play must never depend on Steam. Steam is initialized lazily
+	# the first time a player hosts, joins, or accepts an invite.
 	_check_command_line()
 
 
@@ -27,8 +29,28 @@ func _process(_delta: float) -> void:
 		Steam.run_callbacks()
 
 
+func get_status_text() -> String:
+	if not steam_enabled:
+		return "Solo ready — Steam starts when you host or join"
+	if lobby_id > 0:
+		return "In lobby" if is_host else "Joined lobby"
+	return "Steam ready"
+
+
+func ensure_steam_initialized() -> bool:
+	if _steam_initialized:
+		return steam_enabled
+	_steam_initialized = true
+	_initialize_steam()
+	_connect_steam_signals()
+	return steam_enabled
+
+
 func host_lobby() -> void:
-	if not steam_enabled or _pending_lobby or lobby_id != 0:
+	if _pending_lobby or lobby_id != 0:
+		return
+	if not ensure_steam_initialized():
+		lobby_status_changed.emit("Steam unavailable — Solo Play still works")
 		return
 
 	_pending_lobby = true
@@ -37,9 +59,12 @@ func host_lobby() -> void:
 
 
 func join_lobby(requested_lobby_id: int) -> void:
-	if not steam_enabled or _pending_lobby or lobby_id != 0:
+	if _pending_lobby or lobby_id != 0:
 		return
 	if requested_lobby_id <= 0:
+		return
+	if not ensure_steam_initialized():
+		lobby_status_changed.emit("Steam unavailable — Solo Play still works")
 		return
 
 	_pending_lobby = true
@@ -79,6 +104,9 @@ func _initialize_steam() -> void:
 
 
 func _connect_steam_signals() -> void:
+	if _steam_signals_connected:
+		return
+	_steam_signals_connected = true
 	Steam.lobby_created.connect(_on_lobby_created)
 	Steam.lobby_joined.connect(_on_lobby_joined)
 	Steam.join_requested.connect(_on_join_requested)
@@ -100,7 +128,7 @@ func _check_command_line() -> void:
 	var args := OS.get_cmdline_args()
 	var index := args.find("+connect_lobby")
 	if index >= 0 and index + 1 < args.size() and args[index + 1].is_valid_int():
-		join_lobby(int(args[index + 1]))
+		call_deferred("join_lobby", int(args[index + 1]))
 
 
 func _on_lobby_created(result: int, created_id: int) -> void:

@@ -20,8 +20,7 @@ func _ready() -> void:
 	solo_button.pressed.connect(_on_solo_pressed)
 	help_button.pressed.connect(_on_help_pressed)
 	leave_button.pressed.connect(_on_leave_pressed)
-	_update_ui("Steam initializing...")
-	help_overlay.show_help()
+	_update_ui(SteamManager.get_status_text())
 
 
 func _on_lobby_status_changed(status: String) -> void:
@@ -29,6 +28,7 @@ func _on_lobby_status_changed(status: String) -> void:
 
 
 func _on_host_pressed() -> void:
+	_update_ui("Starting Steam...")
 	SteamManager.host_lobby()
 
 
@@ -43,8 +43,14 @@ func _on_start_pressed() -> void:
 
 
 func _on_solo_pressed() -> void:
+	# Solo play is local-only and must work with Steam closed or unavailable.
 	GameState.reset_levels()
 	get_tree().change_scene_to_file(GAME_SCENE_PATH)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		help_overlay.hide_help()
 
 
 func _on_help_pressed() -> void:

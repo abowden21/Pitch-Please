@@ -11,7 +11,7 @@ func _ready() -> void:
 	host_button.pressed.connect(_on_host_pressed)
 	invite_button.pressed.connect(_on_invite_pressed)
 	leave_button.pressed.connect(_on_leave_pressed)
-	_update_ui("Steam initializing...")
+	_update_ui(SteamManager.get_status_text())
 
 
 func _on_status_changed(status: String) -> void:

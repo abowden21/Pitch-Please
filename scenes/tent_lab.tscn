@@ -1,9 +1,8 @@
-[gd_scene load_steps=16 format=3 uid="uid://pitch_tent_lab_scene"]
+[gd_scene load_steps=15 format=3 uid="uid://pitch_tent_lab_scene"]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/tent.tscn" id="2_tent"]
 [ext_resource type="Script" path="res://scripts/tent_lab.gd" id="3_lab"]
-[ext_resource type="PackedScene" path="res://scenes/steam_debug_ui.tscn" id="4_debug"]
 [ext_resource type="Script" path="res://scripts/storm_director.gd" id="5_storm"]
 [ext_resource type="PackedScene" path="res://scenes/storm_hud.tscn" id="6_hud"]
 [ext_resource type="PackedScene" path="res://scenes/results_ui.tscn" id="7_results"]
@@ -104,5 +103,3 @@ storm_director_path = NodePath("../StormDirector")
 [node name="StormHUD" parent="." instance=ExtResource("6_hud")]
 
 [node name="ResultsUI" parent="." instance=ExtResource("7_results")]
-
-[node name="SteamDebugUI" parent="." instance=ExtResource("4_debug")]
