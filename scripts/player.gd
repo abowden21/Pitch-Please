@@ -12,6 +12,7 @@ const GRAVITY := 9.8
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
 @onready var body_mesh: MeshInstance3D = $BodyMesh
 @onready var grab_controller: Node3D = $Camera3D/GrabController
+@onready var hud: CanvasLayer = $HUD
 
 var _camera_pitch := 0.0
 
@@ -25,10 +26,12 @@ func _ready() -> void:
 	if is_multiplayer_authority():
 		body_mesh.visible = false
 		camera.current = true
+		hud.visible = true
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	else:
 		body_mesh.visible = true
 		camera.current = false
+		hud.visible = false
 		grab_controller.process_mode = Node.PROCESS_MODE_DISABLED
 
 
