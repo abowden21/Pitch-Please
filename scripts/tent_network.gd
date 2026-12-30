@@ -191,7 +191,13 @@ func _release_remote_grab(peer_id: int) -> void:
 	if state["type"] == "soft_body":
 		var soft_body: SoftBody3D = state["soft_body"]
 		var point_index: int = state["point_index"]
-		soft_body.set_point_pinned(point_index, false)
+		var attached := false
+		if soft_body == cloth:
+			var corner_indices: Array[int] = tent.get_corner_point_indices()
+			if corner_indices.has(point_index):
+				attached = tent.attach_corner_to_nearest_peg(point_index)
+		if not attached:
+			soft_body.set_point_pinned(point_index, false)
 	elif state["type"] == "rigid_body":
 		var joint: PinJoint3D = state["joint"]
 		joint.queue_free()

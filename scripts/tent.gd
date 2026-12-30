@@ -27,6 +27,7 @@ var _initial_cloth_points := PackedVector3Array()
 
 
 func _ready() -> void:
+	add_to_group("tent")
 	_setup_cloth()
 
 
@@ -85,6 +86,48 @@ func _find_closest_cloth_point(local_position: Vector3) -> int:
 func is_tent_raised() -> bool:
 	var pole_top := get_node("TentPole/PoleTop") as Node3D
 	return pole_top.global_position.y > 1.2
+
+
+func get_corner_point_indices() -> Array[int]:
+	var corner_indices: Array[int] = []
+	for point_index in _cloth_point_assignments:
+		var marker_path: NodePath = _cloth_point_assignments[point_index]
+		var marker := get_node_or_null(marker_path) as Node3D
+		if marker and marker.name == "Anchor":
+			corner_indices.append(point_index)
+	return corner_indices
+
+
+func get_nearest_peg_anchor(world_position: Vector3) -> Node3D:
+	var nearest_anchor: Node3D = null
+	var nearest_distance := INF
+	for peg in pegs:
+		var anchor := peg.get_node("Anchor") as Node3D
+		if anchor == null:
+			continue
+		var distance := anchor.global_position.distance_to(world_position)
+		if distance < nearest_distance:
+			nearest_distance = distance
+			nearest_anchor = anchor
+	return nearest_anchor
+
+
+func attach_corner_to_nearest_peg(point_index: int) -> bool:
+	if not _cloth_point_assignments.has(point_index):
+		return false
+	if point_index < 0 or point_index >= cloth.point_count:
+		return false
+
+	var point_position := cloth.to_global(cloth.get_point_transform(point_index))
+	var anchor := get_nearest_peg_anchor(point_position)
+	if anchor == null:
+		return false
+	if anchor.global_position.distance_to(point_position) > 0.85:
+		return false
+
+	cloth.set_point_pinned(point_index, true, anchor.get_path())
+	_cloth_point_assignments[point_index] = anchor.get_path()
+	return true
 
 
 func get_tent_score() -> Dictionary:

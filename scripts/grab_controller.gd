@@ -12,6 +12,7 @@ const SCROLL_STEP := 0.25
 @onready var hand_anchor: StaticBody3D = $HandAnchor
 
 var _tent_network: Node3D
+var _tent: Node3D
 var _grabbed_soft_body: SoftBody3D = null
 var _grabbed_point_index := -1
 var _grabbed_rigid_body: RigidBody3D = null
@@ -27,6 +28,7 @@ func _ready() -> void:
 
 func _setup_tent_network() -> void:
 	_tent_network = get_tree().get_first_node_in_group("tent_network")
+	_tent = get_tree().get_first_node_in_group("tent")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -74,7 +76,14 @@ func _release_grab() -> void:
 		return
 
 	if _grabbed_soft_body and _grabbed_point_index >= 0:
-		_grabbed_soft_body.set_point_pinned(_grabbed_point_index, false)
+		var attached := false
+		if _tent and _grabbed_soft_body == _tent.get_node("TentCloth"):
+			var corner_indices: Array[int] = _tent.get_corner_point_indices()
+			if corner_indices.has(_grabbed_point_index):
+				attached = _tent.attach_corner_to_nearest_peg(_grabbed_point_index)
+
+		if not attached:
+			_grabbed_soft_body.set_point_pinned(_grabbed_point_index, false)
 		_grabbed_soft_body = null
 		_grabbed_point_index = -1
 
