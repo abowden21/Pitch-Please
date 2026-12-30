@@ -60,11 +60,25 @@ transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 4, 0, 9)
 [node name="Campfire" parent="Props" instance=ExtResource("10_campfire")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 4)
 
+[node name="FireLight" type="OmniLight3D" parent="Props/Campfire"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
+light_color = Color(1, 0.55, 0.25, 1)
+light_energy = 1.4
+omni_range = 7.0
+shadow_enabled = true
+
 [node name="Backpack" parent="Props" instance=ExtResource("11_backpack")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 7)
 
 [node name="Lantern" parent="Props" instance=ExtResource("12_lantern")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0, 4.4)
+
+[node name="LanternLight" type="OmniLight3D" parent="Props/Lantern"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
+light_color = Color(1, 0.8, 0.55, 1)
+light_energy = 1.0
+omni_range = 5.0
+shadow_enabled = true
 
 [node name="Mallet" type="RigidBody3D" parent="Props" groups=["grabbable"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.15, 2)
